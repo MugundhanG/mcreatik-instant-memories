@@ -78,10 +78,10 @@ Payments arrive in **Pricing & payments → Payments to check** with the amount 
 
 Open a studio on the **Studios** page to see its events, photos and storage.
 
-- **Plan:** Per event, one of the four monthly packs (Main or Quick, 2 or 4 events a month) or Unlimited.
-- **Packs:** the line shows this month's usage and the **paid until** date. Moving a studio onto a pack counts as its first month paid. If they renewed outside the app, set the date by hand. A pack whose date has passed (plus 3 days) shows **ended**, and new events are charged one by one.
-- **Available:** each studio shows the events it can still use (bought Main and Quick events plus what is left in this month's pack) and its client galleries. Press **+** or **−** beside **Main**, **Quick** or **Client** to give or take back one at a time (for example a free first event, or a refund). A count never goes below 0.
-- **Storage and open dates:** studios buy storage and months per event themselves with **Change storage & months**. Your own and Unlimited studios have no storage limits and can set an event's open-until date by hand in Settings → Privacy & data.
+- **Plan:** Starter, Pro or Studio (the monthly storage plans sold now) or Unlimited. Older studios may still show Per event or a monthly pack until they move.
+- **Paid until:** moving a studio onto a plan counts as its first month paid. If they paid outside the app, set the date by hand. A plan whose date has passed shows **ended**: uploads and new events stop, galleries go offline 15 days after, and photos are deleted 30 days after (the studio gets an email at each step).
+- **Extra GB:** beside a storage plan, add GB to that studio's plan (for example a goodwill top-up). It is added to whichever plan they are on.
+- **Storage:** the studio sees its used storage of the plan on its Events page. It frees space by deleting a finished event's photos itself. Your own and Unlimited studios have no storage limits.
 - **Edit branding:** fix the studio's name, Instagram or logo size if they need help.
 - **McreatiK's own branding:** edit it from **Account**, or from the McreatiK row on the Studios page. Fields left empty keep the built-in McreatiK design. On the guest cover, the McreatiK logo sits without a card; a studio's logo sits on a light card.
 - **Reset password:** creates a new temporary password to send them.
@@ -89,7 +89,9 @@ Open a studio on the **Studios** page to see its events, photos and storage.
 
 ### 4.3 Payment settings and prices
 
-On the **Pricing & payments** page, under **Payments & prices**, set your **UPI ID**, the **name shown in the UPI app**, and every price: Main and Quick single events, the four monthly packs and each pack's extra-event price (a Main pack's covers Quick events too), the upgrade price, after how many guests a Quick event is offered the upgrade, the storage price per GB per month, the GB included with live events, the client gallery setup price and how many months a gallery stays open, Find my photos one by one (Main and Quick) and what Find my photos adds to each pack a month (Main 2 ₹500, Main 4 ₹1,000, Quick 2 ₹500, Quick 4 ₹1,000 by default; studios see the pack's total). Studios see the prices in Buy events, the new-event form and the public pricing page. Press **Save**.
+On the **Pricing & payments** page, **Monthly plans** sets each plan's price a month and storage (Starter ₹999 / 200 GB, Pro ₹1,999 / 500 GB, Studio ₹3,499 / 1 TB by default; a year is charged as 10 months). Studios and the public pricing page see the change at once.
+
+Under **Payments & prices**, set your **UPI ID**, the **name shown in the UPI app**, the **Find my photos** prices (Main and Quick), and the older prices still used by studios on a pack until they move: Main and Quick single events, the four monthly packs and each pack's extra-event price (a Main pack's covers Quick events too), the upgrade price, after how many guests a Quick event is offered the upgrade, the storage price per GB per month, the GB included with live events, the client gallery setup price and how many months a gallery stays open, Find my photos one by one (Main and Quick) and what Find my photos adds to each pack a month (Main 2 ₹500, Main 4 ₹1,000, Quick 2 ₹500, Quick 4 ₹1,000 by default; studios see the pack's total). Studios see the prices in Buy events, the new-event form and the public pricing page. Press **Save**.
 
 ### 4.4 Face search usage (what AWS really costs)
 

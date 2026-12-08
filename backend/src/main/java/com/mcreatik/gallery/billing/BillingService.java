@@ -590,7 +590,7 @@ public class BillingService {
         return new Summary(a.plan(), a.free(), a.monthlyEvents(), usedThisMonth(studioId, a), a.mainCredits() + a.quickCredits(),
                 eventPrice(a, EventType.MAIN, s, today), a.plan() == Plan.MONTHLY ? s.monthlyPrice() : s.packPrice(a.plan()),
                 s.upiId(), s.payeeName(), payments("p.studio_id = ?", studioId, 20),
-                a.mainCredits(), a.quickCredits(), carryOver(studioId, a), a.packActive(today), a.paidUntil(), prices(s),
+                a.mainCredits(), a.quickCredits(), carryOver(studioId, a), a.plan().storage() ? a.storageActive(today) : a.packActive(today), a.paidUntil(), prices(s),
                 a.clientCredits(), eventPrice(a, EventType.QUICK, s, today), facePackPaidUntil(studioId),
                 facePackActive(studioId, a, today));
     }

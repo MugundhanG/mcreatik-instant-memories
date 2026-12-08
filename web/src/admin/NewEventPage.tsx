@@ -2,15 +2,18 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { adminApi, ApiError } from '../lib/api'
 import { localIsoDate } from '../lib/format'
-import type { BillingSummary, EventStatus, EventType, Studio } from '../lib/types'
+import type { BillingSummary, EventStatus, EventType, PlanStatus, Studio } from '../lib/types'
 import { useSession } from './auth'
 import { BuyEventsDialog } from './BuyEventsDialog'
-import { eventCovered, includedGb, rupees } from './plans'
+import { eventCovered, includedGb, isPack, isStoragePlan, rupees, STORAGE_PLAN_NAME } from './plans'
+import { StoragePlanDialog } from './StoragePlanDialog'
 import { Button, Card, ErrorText, Field, inputClass } from './ui'
 
 /** How this event will be paid for: the pack, a bought event, or a price to pay. */
 function coverage(b: BillingSummary, type: EventType): string {
   if (b.free) return 'Included in your plan.'
+  if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
+  if (!isPack(b.plan) && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
   if (type === 'CLIENT') {
     return b.clientCredits > 0
       ? `Uses 1 of your ${b.clientCredits} paid client galler${b.clientCredits === 1 ? 'y' : 'ies'}. Then add storage for the photos.`
@@ -37,6 +40,8 @@ export default function NewEventPage() {
   const [eventType, setEventType] = useState<EventType>('MAIN')
   const [billing, setBilling] = useState<BillingSummary | null>(null)
   const [payment, setPayment] = useState<{ billing: BillingSummary; reason: string } | null>(null)
+  // Studios not on a pack choose a monthly storage plan instead of paying per event.
+  const [planChoice, setPlanChoice] = useState<{ billing: BillingSummary; status: PlanStatus; reason: string } | null>(null)
   // How long the galleries stay open. Main and Quick include `activeMonths`; more months are bought right after
   // creating the event. A client gallery's months are part of its purchase (default 1).
   const [monthsChoice, setMonthsChoice] = useState<number | null>(null)
@@ -55,7 +60,9 @@ export default function NewEventPage() {
   const included = billing?.prices.activeMonths ?? 3
   const client = eventType === 'CLIENT'
   const months = monthsChoice ?? (client ? 1 : included)
-  const pays = !!billing && !billing.free && !ownerId
+  // Per-event prices and paid extra months only apply to the older packs; a storage plan has no event prices.
+  const legacy = !!billing && (isPack(billing.plan) || billing.plan === 'MONTHLY')
+  const pays = !!billing && !billing.free && !ownerId && legacy
   const showMonths = pays && (client ? billing.clientCredits === 0 : true)
   const extraMonths = client ? 0 : Math.max(0, months - included)
   const extraPrice = billing ? extraMonths * includedGb(billing.prices, eventType) * billing.prices.storageGb : 0
@@ -79,9 +86,15 @@ export default function NewEventPage() {
       navigate(`/admin/events/${event.id}`, { replace: true })
     } catch (err) {
       // Out of events for this month (or a per-event plan): offer to buy, then create it straight after.
-      if (err instanceof ApiError && (err.code === 'EVENT_PAYMENT_REQUIRED' || err.code === 'CLIENT_PAYMENT_REQUIRED') && !ownerId) {
+      if (err instanceof ApiError && ['EVENT_PAYMENT_REQUIRED', 'CLIENT_PAYMENT_REQUIRED', 'PLAN_ENDED'].includes(err.code) && !ownerId) {
         try {
-          setPayment({ billing: await adminApi.billing(), reason: err.message })
+          const b = await adminApi.billing()
+          if (!isPack(b.plan) && b.plan !== 'MONTHLY') {
+            setPlanChoice({ billing: b, status: await adminApi.planStatus(), reason: err.message })
+            setBusy(false)
+            return
+          }
+          setPayment({ billing: b, reason: err.message })
         } catch {
           setError(err.message)
         }
@@ -106,6 +119,15 @@ export default function NewEventPage() {
             void create()
           }}
         />
+      )}
+      {planChoice && (
+        <StoragePlanDialog billing={planChoice.billing} status={planChoice.status} reason={planChoice.reason}
+          onClose={() => setPlanChoice(null)}
+          onPaid={() => {
+            setPlanChoice(null)
+            setBusy(true)
+            void create()
+          }} />
       )}
       {extend && billing && (
         <BuyEventsDialog
@@ -141,7 +163,7 @@ export default function NewEventPage() {
                   className={`rounded-xl border p-3 text-left transition-colors ${eventType === type ? 'border-ink bg-stone-50 ring-1 ring-ink' : 'border-line hover:border-stone-400'}`}>
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-medium">{title}</span>
-                    {price !== undefined && billing && !billing.free && (
+                    {price !== undefined && billing && !billing.free && legacy && (
                       <span className="text-sm tabular-nums text-muted" data-testid={`price-${type}`}>
                         {eventCovered(billing, type) ? (type === 'CLIENT' ? 'Paid · + storage' : 'Included') : `${rupees(price)}${type === 'CLIENT' ? ' + storage' : ''}`}
                       </span>

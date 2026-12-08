@@ -43,6 +43,24 @@ describe('Policy pages', () => {
     expect(screen.getByText(/Galleries stay open for 3 months/)).toBeInTheDocument()
   })
 
+  it('shows the three monthly storage plans, the face search add-on and what happens if a plan ends', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      perEventPrice: 2499, monthlyPrice: 0, monthlyEvents: 0, extraEventPrice: 0, currency: 'INR',
+      faceSearchMainPrice: 1499, faceSearchQuickPrice: 699,
+      plans: { starterPrice: 999, proPrice: 1999, studioPrice: 3499, starterGb: 200, proGb: 500, studioGb: 1000 },
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } })))
+    render(<PricingPage />)
+    expect(await screen.findByTestId('plan-STARTER')).toHaveTextContent('₹999')
+    expect(screen.getByTestId('plan-STARTER')).toHaveTextContent('200 GB of photos')
+    expect(screen.getByTestId('plan-PRO')).toHaveTextContent('₹19,990 a year')
+    expect(screen.getByTestId('plan-STUDIO')).toHaveTextContent('1 TB of photos')
+    expect(screen.getByText(/Unlimited events/)).toBeInTheDocument()
+    expect(screen.getByTestId('face-search-addon')).toHaveTextContent('₹1,499 per Main event, ₹699 per Quick event')
+    expect(screen.getByText(/Galleries stay open for guests and couples for 15 more days/)).toBeInTheDocument()
+    expect(screen.getByText(/deleted 30 days after the plan ended/)).toBeInTheDocument()
+    expect(screen.queryByText('Monthly packs')).not.toBeInTheDocument()
+  })
+
   it('shows only the per-event price (no older monthly plan) if the server sends no packages', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
       perEventPrice: 2500, monthlyPrice: 5000, monthlyEvents: 4, extraEventPrice: 999, currency: 'INR',

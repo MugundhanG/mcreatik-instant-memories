@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { adminApi } from '../lib/api'
 import { formatCount, formatEventDate } from '../lib/format'
-import type { BillingSummary, EventSummary, Purchase } from '../lib/types'
+import type { BillingSummary, EventSummary, PlanStatus, Purchase, StoragePlan } from '../lib/types'
 import { ShutterLoader } from '../shared/ShutterLoader'
 import { useSession } from './auth'
 import { BuyEventsDialog } from './BuyEventsDialog'
+import { StoragePlanBar } from './StoragePlanBar'
+import { StoragePlanDialog } from './StoragePlanDialog'
 import { isPack, PLAN_LABEL, rupees } from './plans'
 import { applyFilter, EMPTY_FILTER, filterFromParams, filterToParams, isFiltered, type EventFilter, type SortKey } from './eventFilters'
 import { ErrorText, EventStatusBadge } from './ui'
@@ -126,7 +128,12 @@ export default function EventsPage() {
 
   const [billing, setBilling] = useState<BillingSummary | null>(null)
   const [buying, setBuying] = useState<Purchase | null>(null)
-  const loadBilling = () => adminApi.billing().then(setBilling).catch(() => {})
+  const [plan, setPlan] = useState<PlanStatus | null>(null)
+  const [choosing, setChoosing] = useState<{ plan?: StoragePlan } | null>(null)
+  const loadBilling = () => {
+    adminApi.billing().then(setBilling).catch(() => {})
+    adminApi.planStatus().then(setPlan).catch(() => {})
+  }
 
   useEffect(() => {
     adminApi.events().then(setEvents).catch((e: Error) => setError(e.message))
@@ -141,7 +148,14 @@ export default function EventsPage() {
           New event
         </Link>
       </div>
-      {billing && !billing.free && <PlanBar billing={billing} onBuy={setBuying} />}
+      {plan && !plan.free && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
+      {billing && !billing.free && isPack(billing.plan) && <PlanBar billing={billing} onBuy={setBuying} />}
+      {choosing && billing && plan && (
+        <StoragePlanDialog billing={billing} status={plan} initialPlan={choosing.plan} onClose={() => setChoosing(null)} onPaid={() => {
+          setChoosing(null)
+          loadBilling()
+        }} />
+      )}
       {buying && billing && (
         <BuyEventsDialog billing={billing} purchase={buying} onClose={() => setBuying(null)} onPaid={() => {
           setBuying(null)

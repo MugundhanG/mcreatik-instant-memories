@@ -3,14 +3,9 @@ import { adminApi, ApiError } from '../lib/api'
 import { formatCount } from '../lib/format'
 import type { BillingSummary, Plan, Purchase } from '../lib/types'
 import { qrSvg } from '../shared/qr'
-import { describe, FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, isPack, PACK_EVENTS, packShortName, PACKS, photosPerGb, PLAN_LABEL, packPrice, rupees, storageExtendPrice, unitPrice, type StorageContext } from './plans'
+import { describe, upiLink, FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, isPack, PACK_EVENTS, packShortName, PACKS, photosPerGb, PLAN_LABEL, packPrice, rupees, storageExtendPrice, unitPrice, type StorageContext } from './plans'
 import { Button, ErrorText, inputClass } from './ui'
 
-/** upi://pay link: any UPI app (GPay, PhonePe, Paytm…) opens it with payee and amount filled in. */
-function upiLink(upiId: string, payee: string | null, amount: number, note: string) {
-  const q = new URLSearchParams({ pa: upiId, pn: payee || 'McreatiK', am: String(amount), cu: 'INR', tn: `McreatiK ${note}`.slice(0, 80) })
-  return `upi://pay?${q}`
-}
 
 const TITLE: Record<Purchase['item'], string> = {
   MAIN_EVENT: 'Buy events',
