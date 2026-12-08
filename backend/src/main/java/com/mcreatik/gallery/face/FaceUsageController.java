@@ -28,11 +28,11 @@ public class FaceUsageController {
 
     /** One event's usage in the period. {@code eventName} etc. are null once the event is deleted. */
     public record EventUsage(UUID eventId, String eventName, String studioName, String eventType, LocalDate eventDate,
-                             boolean paid, long photosScanned, long facesIndexed, long searches, LocalDate firstDay,
-                             LocalDate lastDay) {
+                             boolean paid, long photosScanned, long facesIndexed, long searches, long photosSkipped,
+                             LocalDate firstDay, LocalDate lastDay) {
     }
 
-    public record DayUsage(LocalDate day, long photosScanned, long facesIndexed, long searches) {
+    public record DayUsage(LocalDate day, long photosScanned, long facesIndexed, long searches, long photosSkipped) {
     }
 
     public record Usage(LocalDate from, LocalDate to, List<EventUsage> events, List<DayUsage> days) {
@@ -62,7 +62,7 @@ public class FaceUsageController {
         }
         List<EventUsage> events = jdbc.query("""
                 SELECT u.event_id, e.name, a.display_name, e.event_type, e.event_date, coalesce(e.face_search_paid, false),
-                       sum(u.photos_scanned), sum(u.faces_indexed), sum(u.searches), min(u.day), max(u.day)
+                       sum(u.photos_scanned), sum(u.faces_indexed), sum(u.searches), sum(u.photos_skipped), min(u.day), max(u.day)
                 FROM face_usage u
                 LEFT JOIN events e ON e.id = u.event_id
                 LEFT JOIN admin_users a ON a.id = e.owner_id
@@ -71,12 +71,12 @@ public class FaceUsageController {
                 ORDER BY max(u.day) DESC, sum(u.photos_scanned) DESC""",
                 (rs, n) -> new EventUsage(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
                         rs.getDate(5) == null ? null : rs.getDate(5).toLocalDate(), rs.getBoolean(6), rs.getLong(7),
-                        rs.getLong(8), rs.getLong(9), rs.getDate(10).toLocalDate(), rs.getDate(11).toLocalDate()),
+                        rs.getLong(8), rs.getLong(9), rs.getLong(10), rs.getDate(11).toLocalDate(), rs.getDate(12).toLocalDate()),
                 Date.valueOf(start), Date.valueOf(end));
         List<DayUsage> days = jdbc.query("""
-                SELECT day, sum(photos_scanned), sum(faces_indexed), sum(searches) FROM face_usage
+                SELECT day, sum(photos_scanned), sum(faces_indexed), sum(searches), sum(photos_skipped) FROM face_usage
                 WHERE day BETWEEN ? AND ? GROUP BY day ORDER BY day""",
-                (rs, n) -> new DayUsage(rs.getDate(1).toLocalDate(), rs.getLong(2), rs.getLong(3), rs.getLong(4)),
+                (rs, n) -> new DayUsage(rs.getDate(1).toLocalDate(), rs.getLong(2), rs.getLong(3), rs.getLong(4), rs.getLong(5)),
                 Date.valueOf(start), Date.valueOf(end));
         return new Usage(start, end, events, days);
     }

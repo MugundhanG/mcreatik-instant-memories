@@ -46,18 +46,23 @@ public class MeteredFaceSearchProvider implements FaceSearchProvider {
     }
 
     private void count(String collection, int scanned, int faces, int searches) {
+        count(collection, scanned, faces, searches, 0);
+    }
+
+    private void count(String collection, int scanned, int faces, int searches, int skipped) {
         UUID event = eventOf(collection);
         if (event == null) {
             return;
         }
         try {
             jdbc.update("""
-                    INSERT INTO face_usage (event_id, day, photos_scanned, faces_indexed, searches) VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO face_usage (event_id, day, photos_scanned, faces_indexed, searches, photos_skipped) VALUES (?, ?, ?, ?, ?, ?)
                     ON CONFLICT (event_id, day) DO UPDATE SET
                         photos_scanned = face_usage.photos_scanned + EXCLUDED.photos_scanned,
                         faces_indexed = face_usage.faces_indexed + EXCLUDED.faces_indexed,
-                        searches = face_usage.searches + EXCLUDED.searches""",
-                    event, Date.valueOf(LocalDate.now(INDIA)), scanned, faces, searches);
+                        searches = face_usage.searches + EXCLUDED.searches,
+                        photos_skipped = face_usage.photos_skipped + EXCLUDED.photos_skipped""",
+                    event, Date.valueOf(LocalDate.now(INDIA)), scanned, faces, searches, skipped);
         } catch (RuntimeException e) {
             log.warn("Face search usage not counted for event {}: {}", event, e.getMessage());
         }
@@ -103,6 +108,11 @@ public class MeteredFaceSearchProvider implements FaceSearchProvider {
     @Override
     public void deleteFaces(String collection, Collection<String> faceIds) {
         engine.deleteFaces(collection, faceIds);
+    }
+
+    @Override
+    public void noteSkipped(String collection) {
+        count(collection, 0, 0, 0, 1);
     }
 
     @Override

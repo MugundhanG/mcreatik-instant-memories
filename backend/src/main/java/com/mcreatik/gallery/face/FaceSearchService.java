@@ -175,7 +175,7 @@ public class FaceSearchService {
         jdbc.update("UPDATE events SET face_search_enabled = false, face_private = false, updated_at = now() WHERE id = ?", eventId);
         jdbc.update("DELETE FROM photo_faces WHERE event_id = ?", eventId);
         matches.deleteForEvent(eventId);
-        jdbc.update("UPDATE photos SET face_indexed_at = NULL, face_attempts = 0, face_next_attempt_at = NULL WHERE event_id = ?", eventId);
+        jdbc.update("UPDATE photos SET face_indexed_at = NULL, face_skipped = false, face_attempts = 0, face_next_attempt_at = NULL WHERE event_id = ?", eventId);
         dropCollectionAfterCommit(eventId);
     }
 
@@ -248,9 +248,9 @@ public class FaceSearchService {
     @Transactional(readOnly = true)
     public Status status(Event event) {
         Long total = jdbc.queryForObject(
-                "SELECT count(*) FROM photos WHERE event_id = ? AND gallery = 'GUEST' AND status = 'READY'", Long.class, event.getId());
+                "SELECT count(*) FROM photos WHERE event_id = ? AND gallery = 'GUEST' AND status = 'READY' AND NOT hidden", Long.class, event.getId());
         Long indexed = jdbc.queryForObject("""
-                SELECT count(*) FROM photos WHERE event_id = ? AND gallery = 'GUEST' AND status = 'READY'
+                SELECT count(*) FROM photos WHERE event_id = ? AND gallery = 'GUEST' AND status = 'READY' AND NOT hidden
                   AND face_indexed_at IS NOT NULL""", Long.class, event.getId());
         return new Status(event.isFaceSearchEnabled(), config.enabled(), indexed == null ? 0 : indexed, total == null ? 0 : total,
                 problem);

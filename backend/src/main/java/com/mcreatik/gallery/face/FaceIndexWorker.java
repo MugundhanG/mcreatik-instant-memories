@@ -40,6 +40,7 @@ public class FaceIndexWorker implements SmartLifecycle {
     private final StorageService storage;
     private final FaceSearchProvider provider;
     private final FaceSearchService service;
+    private final FacePresence presence;
     private final GalleryProperties.FaceSearch config;
 
     /** How soon a photo is tried again after the account refused (a setup problem, not the photo's). */
@@ -57,12 +58,13 @@ public class FaceIndexWorker implements SmartLifecycle {
     private volatile long lastBeat = System.currentTimeMillis();
 
     public FaceIndexWorker(JdbcClient jdbc, TransactionTemplate tx, StorageService storage, FaceSearchProvider provider,
-                           FaceSearchService service, GalleryProperties properties) {
+                           FaceSearchService service, FacePresence presence, GalleryProperties properties) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.storage = storage;
         this.provider = provider;
         this.service = service;
+        this.presence = presence;
         this.config = properties.faceSearch();
     }
 
@@ -136,7 +138,7 @@ public class FaceIndexWorker implements SmartLifecycle {
                         UPDATE photos SET face_attempts = face_attempts + 1,
                                face_next_attempt_at = now() + interval '30 seconds' * power(4, face_attempts)
                         WHERE id = (SELECT p.id FROM photos p JOIN events e ON e.id = p.event_id
-                                    WHERE p.gallery = 'GUEST' AND p.status = 'READY' AND p.face_indexed_at IS NULL
+                                    WHERE p.gallery = 'GUEST' AND p.status = 'READY' AND NOT p.hidden AND p.face_indexed_at IS NULL
                                       AND p.optimized_storage_key IS NOT NULL AND p.face_attempts < :max
                                       AND (p.face_next_attempt_at IS NULL OR p.face_next_attempt_at <= now())
                                       AND e.face_search_enabled AND e.photos_deleted_at IS NULL
@@ -155,10 +157,16 @@ public class FaceIndexWorker implements SmartLifecycle {
     private void index(Claimed c) {
         String collection = service.collectionName(c.eventId());
         List<String> faceIds;
+        boolean skipped = false;
         try {
-            service.ensureCollection(c.eventId());
             byte[] jpeg = storage.read(StorageArea.MEDIA, c.key());
-            try {
+            if (!presence.mayHaveFace(c.photoId(), jpeg)) {
+                // No face: AWS would bill the scan and find nothing. Done, with no faces.
+                skipped = true;
+                faceIds = List.of();
+                provider.noteSkipped(collection);
+            } else try {
+                service.ensureCollection(c.eventId());
                 faceIds = provider.indexFaces(collection, c.photoId(), jpeg);
             } catch (FaceSearchProvider.BadImageException e) {
                 log.warn("Photo {}: the face engine could not read its web version; no faces recorded", c.photoId());
@@ -181,12 +189,13 @@ public class FaceIndexWorker implements SmartLifecycle {
         }
         service.clearProblem();
         List<String> ids = faceIds;
+        boolean noFace = skipped;
         Boolean kept = tx.execute(s -> {
             // Gone (deleted while indexing) or add-on switched off meanwhile: the rows are not wanted.
             int updated = jdbc.sql("""
-                            UPDATE photos SET face_indexed_at = now(), face_next_attempt_at = NULL
+                            UPDATE photos SET face_indexed_at = now(), face_next_attempt_at = NULL, face_skipped = :skipped
                             WHERE id = :photo AND EXISTS (SELECT 1 FROM events WHERE id = :event AND face_search_enabled)""")
-                    .param("photo", c.photoId()).param("event", c.eventId()).update();
+                    .param("photo", c.photoId()).param("event", c.eventId()).param("skipped", noFace).update();
             if (updated == 0) {
                 return false;
             }

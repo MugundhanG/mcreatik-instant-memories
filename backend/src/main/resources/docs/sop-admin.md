@@ -95,7 +95,9 @@ On the **Pricing & payments** page, under **Payments & prices**, set your **UPI 
 
 The **Face search usage** page (McreatiK only) shows, per event, what Find my photos used on AWS: **photos scanned**, **faces stored** and **guest searches** (selfie searches plus automatic updates), counted as AWS bills them, from 25 November 2026. Pick **This month**, **Last month** or **Last 90 days**.
 
-- It turns the counts into an **estimated cost** with AWS's list prices (US$0.001 per photo or search, US$0.00001 per face a month, ₹90 per US$, 18% GST; change them on the page to match your bill).
+- **Skipped (no face):** before a photo goes to AWS, a small face check on our own server looks at it. Photos with no face (decor, rings, food, hands) are never sent, so AWS never bills them; the page shows how many were skipped and the money **saved by skipping**. The check leans towards sending: when it is unsure, the photo goes to AWS. Hidden photos are not sent either, until the studio shows them again.
+
+- It turns the counts into an **estimated cost** with AWS's list prices (Mumbai: US$0.00125 per photo or search, US$0.000012 per face a month, ₹90 per US$, 18% GST; change them on the page to match your bill).
 - **Averages per Main and per Quick event** sit next to what studios pay for face search (one by one, and a pack's share per event), with the difference, so you can see whether an event made or lost money.
 - Events a studio did not pay for (**Paid: no**) are your free trials.
 - The **AWS bill** (Billing and Cost Management in the AWS console) is the real figure; use this page to see which events and studios drove it.

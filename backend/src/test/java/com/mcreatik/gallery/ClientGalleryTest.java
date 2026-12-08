@@ -160,7 +160,9 @@ class ClientGalleryTest extends IntegrationTest {
     @Test
     void storageAndMonthsAreBoughtTogetherPricedByTheServerAndReversedTogether() throws Exception {
         buy("{\"item\":\"MAIN_EVENT\",\"utr\":\"" + utr() + "\"}");
-        String id = eventId(event("MAIN", "2026-11-01").andReturn().getResponse().getContentAsString());
+        // Dated today, so the full 3 months are left whatever day the tests run.
+        String id = eventId(event("MAIN", java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).toString())
+                .andReturn().getResponse().getContentAsString());
         UUID eventId = UUID.fromString(id);
         Date before = jdbc.queryForObject("SELECT active_until FROM events WHERE id = ?", Date.class, eventId);
         // 10 GB x 15 x 3 months left = 450, plus (5 + 10) GB x 15 x 2 added months = 450.

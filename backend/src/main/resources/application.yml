@@ -97,6 +97,11 @@ gallery:
     max-attempts: 5
     max-faces-per-photo: 15
     max-matches: 100
+    # Photos with no face are not sent to AWS (it bills every photo scanned). A small local detector decides and leans
+    # towards sending: a photo goes when the whole photo scores presence-whole, or any quarter of it presence-quarter.
+    presence-check: ${FACE_PRESENCE_CHECK:true}
+    presence-whole: ${FACE_PRESENCE_WHOLE:0.5}
+    presence-quarter: ${FACE_PRESENCE_QUARTER:0.7}
   storage:
     type: ${STORAGE_TYPE:local}
     local:

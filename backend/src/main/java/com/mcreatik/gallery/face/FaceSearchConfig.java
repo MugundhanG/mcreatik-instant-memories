@@ -21,6 +21,16 @@ public class FaceSearchConfig {
         return new MeteredFaceSearchProvider(engine(properties), jdbc);
     }
 
+    /** The local "has a face?" check before a photo is sent; the test fake when the check is switched off. */
+    @Bean
+    FacePresence facePresence(GalleryProperties properties) {
+        GalleryProperties.FaceSearch config = properties.faceSearch();
+        if (config.presenceCheck()) {
+            return new OnnxFacePresence(config.presenceWhole(), config.presenceQuarter());
+        }
+        return new FakeFacePresence();
+    }
+
     private static FaceSearchProvider engine(GalleryProperties properties) {
         GalleryProperties.FaceSearch config = properties.faceSearch();
         if (config.enabled() && config.hasKeys()) {

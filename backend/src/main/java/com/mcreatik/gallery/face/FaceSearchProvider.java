@@ -40,6 +40,10 @@ public interface FaceSearchProvider {
     /** Names of the collections that start with the prefix (for the nightly orphan check). */
     List<String> listCollections(String prefix);
 
+    /** A photo of this collection was not sent because it has no face (nothing billed; counted for the usage page). */
+    default void noteSkipped(String collection) {
+    }
+
     /** A face in the collection that matched, and how sure the engine is (0 to 100). */
     record FaceMatch(String faceId, float similarity) {
     }

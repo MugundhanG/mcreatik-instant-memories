@@ -120,6 +120,12 @@
       <artifactId>metadata-extractor</artifactId>
       <version>${metadata-extractor.version}</version>
     </dependency>
+    <!-- A small local face detector: photos with no face are not sent to (and billed by) the face engine. -->
+    <dependency>
+      <groupId>com.microsoft.onnxruntime</groupId>
+      <artifactId>onnxruntime</artifactId>
+      <version>1.22.0</version>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

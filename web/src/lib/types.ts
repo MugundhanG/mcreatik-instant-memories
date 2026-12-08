@@ -637,6 +637,8 @@ export interface FaceUsageEvent {
   photosScanned: number
   facesIndexed: number
   searches: number
+  /** Photos the local check found no face in: never sent to AWS, so not billed. */
+  photosSkipped: number
   firstDay: string | null
   lastDay: string | null
 }
@@ -646,6 +648,7 @@ export interface FaceUsageDay {
   photosScanned: number
   facesIndexed: number
   searches: number
+  photosSkipped: number
 }
 
 export interface FaceUsage {

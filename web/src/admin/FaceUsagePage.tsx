@@ -19,7 +19,8 @@ interface Rates {
   gst: number
 }
 
-const DEFAULT_RATES: Rates = { perCall: 0.001, perFaceMonth: 0.00001, inr: 90, gst: 18 }
+/** AWS Rekognition list prices in Asia Pacific (Mumbai), up to 1 million images a month. */
+const DEFAULT_RATES: Rates = { perCall: 0.00125, perFaceMonth: 0.000012, inr: 90, gst: 18 }
 const RATES_KEY = 'mk-face-usage-rates'
 
 function loadRates(): Rates {
@@ -117,7 +118,7 @@ function DailyChart({ days }: { days: FaceUsageDay[] }) {
       <div className="flex h-36 items-end gap-px overflow-x-auto" role="img" aria-label="Searches and photos scanned per day" data-testid="daily-chart">
         {days.map((d) => (
           <div key={d.day} tabIndex={0} onMouseEnter={() => setActive(d)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(d)} onBlur={() => setActive(null)}
-            title={`${d.day}: ${formatCount(d.photosScanned)} photos scanned, ${formatCount(d.searches)} searches`}
+            title={`${d.day}: ${formatCount(d.photosScanned)} photos scanned, ${formatCount(d.photosSkipped ?? 0)} skipped (no face), ${formatCount(d.searches)} searches`}
             className="flex h-full min-w-1.5 flex-1 items-end justify-center gap-px rounded-sm hover:bg-stone-100">
             <div className="w-1/2 rounded-t-sm bg-[#b37a2c]" style={{ height: `${(d.photosScanned / max) * 100}%` }} />
             <div className="w-1/2 rounded-t-sm bg-sky-600" style={{ height: `${(d.searches / max) * 100}%` }} />
@@ -125,7 +126,7 @@ function DailyChart({ days }: { days: FaceUsageDay[] }) {
         ))}
       </div>
       <p className="mt-2 min-h-5 text-xs text-muted" aria-live="polite">
-        {active ? <><b className="text-ink">{active.day}</b> · {formatCount(active.photosScanned)} photos scanned · {formatCount(active.searches)} searches · {formatCount(active.facesIndexed)} faces</> : 'Point at a day for its numbers.'}
+        {active ? <><b className="text-ink">{active.day}</b> · {formatCount(active.photosScanned)} photos scanned · {formatCount(active.photosSkipped ?? 0)} skipped (no face) · {formatCount(active.searches)} searches · {formatCount(active.facesIndexed)} faces</> : 'Point at a day for its numbers.'}
       </p>
       <p className="mt-1 flex gap-4 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#b37a2c]" />Photos scanned</span>
@@ -183,7 +184,8 @@ export default function FaceUsagePage() {
   const totals = useMemo(() => {
     const events = usage?.events ?? []
     const sum = (f: (e: FaceUsageEvent) => number) => events.reduce((n, e) => n + f(e), 0)
-    return { events: events.length, photos: sum((e) => e.photosScanned), searches: sum((e) => e.searches), faces: sum((e) => e.facesIndexed), cost: estimateInr({ photosScanned: sum((e) => e.photosScanned), searches: sum((e) => e.searches), facesIndexed: sum((e) => e.facesIndexed) }, rates) }
+    const skipped = sum((e) => e.photosSkipped ?? 0)
+    return { events: events.length, photos: sum((e) => e.photosScanned), searches: sum((e) => e.searches), faces: sum((e) => e.facesIndexed), skipped, saved: estimateInr({ photosScanned: skipped, searches: 0, facesIndexed: 0 }, rates), cost: estimateInr({ photosScanned: sum((e) => e.photosScanned), searches: sum((e) => e.searches), facesIndexed: sum((e) => e.facesIndexed) }, rates) }
   }, [usage, rates])
 
   if (!superAdmin) return <Navigate to="/admin" replace />
@@ -210,7 +212,7 @@ export default function FaceUsagePage() {
         </div>
         <p className="mt-3 text-xs text-muted" data-testid="estimate-note">
           Estimated cost per event = ((photos scanned + searches) × per call + faces × per face a month) × ₹ per US$ × (1 + GST).
-          Estimate from AWS list prices; your AWS bill is the real figure. Face storage is counted as one month.
+          Estimate from AWS list prices; your AWS bill is the real figure. Face storage is counted as one month. Photos with no face are not sent to AWS and cost nothing.
         </p>
       </Card>
 
@@ -223,8 +225,8 @@ export default function FaceUsagePage() {
 
       {usage && usage.events.length > 0 && (
         <>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5" data-testid="face-usage-totals">
-            {[['Events', formatCount(totals.events)], ['Photos scanned', formatCount(totals.photos)], ['Searches', formatCount(totals.searches)], ['Faces', formatCount(totals.faces)], ['Estimated cost', money(totals.cost)]].map(([k, v]) => (
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-testid="face-usage-totals">
+            {[['Events', formatCount(totals.events)], ['Photos scanned', formatCount(totals.photos)], ['Skipped (no face)', formatCount(totals.skipped)], ['Searches', formatCount(totals.searches)], ['Faces', formatCount(totals.faces)], ['Estimated cost', money(totals.cost)], ['Saved by skipping', money(totals.saved)]].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-line bg-white p-4">
                 <dt className="text-xs text-muted">{k}</dt>
                 <dd className="mt-1 text-xl font-semibold tabular-nums" data-testid={`total-${k}`}>{v}</dd>
@@ -245,6 +247,7 @@ export default function FaceUsagePage() {
                     <th className="px-4 py-2 font-medium">Type</th>
                     <th className="px-4 py-2 font-medium">Date</th>
                     <th className="px-4 py-2 text-right font-medium">Photos scanned</th>
+                    <th className="px-4 py-2 text-right font-medium">Skipped (no face)</th>
                     <th className="px-4 py-2 text-right font-medium">Searches</th>
                     <th className="px-4 py-2 text-right font-medium">Faces</th>
                     <th className="px-4 py-2 text-right font-medium" aria-sort={desc ? 'descending' : 'ascending'}>
@@ -261,6 +264,7 @@ export default function FaceUsagePage() {
                       <td className="px-4 py-2.5">{e.eventType === 'MAIN' ? 'Main' : e.eventType === 'QUICK' ? 'Quick' : '–'}</td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{e.eventDate ?? '–'}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums">{formatCount(e.photosScanned)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">{formatCount(e.photosSkipped ?? 0)}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums">{formatCount(e.searches)}</td>
                       <td className="px-4 py-2.5 text-right tabular-nums">{formatCount(e.facesIndexed)}</td>
                       <td className="px-4 py-2.5 text-right font-medium tabular-nums">{money(cost)}</td>
