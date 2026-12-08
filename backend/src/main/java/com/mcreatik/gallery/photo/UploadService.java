@@ -55,6 +55,10 @@ public class UploadService {
      * McreatiK's own and unlimited studios' events have no limit.
      */
     void checkStorage(Event event, long incomingBytes) {
+        if (billing.checkPlanStorage(event.getOwnerId(), event.getEventType() != com.mcreatik.gallery.event.EventType.CLIENT,
+                incomingBytes)) {
+            return; // a storage plan: the studio's whole pool counts
+        }
         if (event.getEventType() != com.mcreatik.gallery.event.EventType.CLIENT || billing.freeAccount(event.getOwnerId())) {
             return;
         }

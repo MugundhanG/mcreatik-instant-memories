@@ -43,6 +43,12 @@ public class BillingController {
         return billing.summary(CurrentAdmin.id(auth));
     }
 
+    /** The studio's storage plan: which, paid until when, storage used of how much, and the plans on offer. */
+    @GetMapping("/plan")
+    public BillingService.PlanStatus plan(Authentication auth) {
+        return billing.planStatus(CurrentAdmin.id(auth));
+    }
+
     /**
      * A UPI QR payment the studio made, with its transaction ID. {@code item} defaults to Main events (the older API
      * sent only {@code events}); {@code quantity} (or {@code events}) is the number of events, months or GB;
@@ -124,13 +130,17 @@ public class BillingController {
 
     /** {@code addCredits}: Main events to give (minus to take back); {@code addQuickCredits}: Quick events. */
     public record StudioBillingRequest(BillingService.Plan plan, Integer monthlyQuota, Integer addCredits,
-                                       Integer addQuickCredits, java.time.LocalDate planPaidUntil, Integer addClientCredits) {
+                                       Integer addQuickCredits, java.time.LocalDate planPaidUntil, Integer addClientCredits,
+                                       Integer extraStorageGb) {
     }
 
     @PatchMapping("/studios/{studioId}")
     public BillingService.StudioBilling updateStudio(Authentication auth, @PathVariable UUID studioId,
                                                      @RequestBody StudioBillingRequest request) {
         access.requireSuperAdmin(auth);
+        if (request.extraStorageGb() != null) {
+            billing.setExtraStorage(studioId, request.extraStorageGb());
+        }
         return billing.updateStudio(studioId, request.plan(), request.monthlyQuota(), request.addCredits(),
                 request.addQuickCredits(), request.planPaidUntil(), request.addClientCredits());
     }
@@ -145,5 +155,17 @@ public class BillingController {
     public BillingService.Settings updateSettings(Authentication auth, @RequestBody BillingService.Settings request) {
         access.requireSuperAdmin(auth);
         return billing.updateSettings(request);
+    }
+
+    @GetMapping("/storage-plans")
+    public BillingService.StoragePlans storagePlans(Authentication auth) {
+        access.requireSuperAdmin(auth);
+        return billing.storagePlans();
+    }
+
+    @PutMapping("/storage-plans")
+    public BillingService.StoragePlans updateStoragePlans(Authentication auth, @RequestBody BillingService.StoragePlans request) {
+        access.requireSuperAdmin(auth);
+        return billing.updateStoragePlans(request);
     }
 }

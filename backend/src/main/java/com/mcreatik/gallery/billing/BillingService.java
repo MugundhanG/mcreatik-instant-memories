@@ -39,7 +39,14 @@ import com.mcreatik.gallery.face.FaceSearchService;
 public class BillingService {
 
     public enum Plan {
-        PER_EVENT, MAIN_2, MAIN_4, QUICK_2, QUICK_4, MONTHLY, UNLIMITED;
+        PER_EVENT, MAIN_2, MAIN_4, QUICK_2, QUICK_4, MONTHLY, UNLIMITED,
+        /** Monthly storage plans (from December 2026): unlimited events, one storage pool, galleries open while paid. */
+        STARTER, PRO, STUDIO;
+
+        /** One of the monthly storage plans, the only plans sold now. */
+        public boolean storage() {
+            return this == STARTER || this == PRO || this == STUDIO;
+        }
 
         /** A monthly pack paid month by month. */
         public boolean pack() {
@@ -70,6 +77,9 @@ public class BillingService {
                 case MAIN_4 -> "Main 4-event";
                 case QUICK_2 -> "Quick 2-event";
                 case QUICK_4 -> "Quick 4-event";
+                case STARTER -> "Starter";
+                case PRO -> "Pro";
+                case STUDIO -> "Studio";
                 default -> "monthly";
             };
         }
@@ -84,6 +94,47 @@ public class BillingService {
      * FACE_PACK: Find my photos for a paid-up pack's events, month by month ({@code quantity} = months), priced per pack.
      */
     public enum Item { MAIN_EVENT, QUICK_EVENT, UPGRADE, PLAN, STORAGE, CLIENT_SETUP, EXTEND, STORAGE_EXTEND, FACE_SEARCH, FACE_PACK }
+
+    /** Prices (₹ a month) and storage (GB) of the three monthly plans, set by McreatiK. A year costs 10 months. */
+    public record StoragePlans(int starterPrice, int proPrice, int studioPrice, int starterGb, int proGb, int studioGb) {
+        public int price(Plan plan) {
+            return switch (plan) {
+                case STARTER -> starterPrice;
+                case PRO -> proPrice;
+                case STUDIO -> studioPrice;
+                default -> 0;
+            };
+        }
+
+        public int gb(Plan plan) {
+            return switch (plan) {
+                case STARTER -> starterGb;
+                case PRO -> proGb;
+                case STUDIO -> studioGb;
+                default -> 0;
+            };
+        }
+
+        /** What {@code months} months cost: a full year is charged as 10 months. */
+        public int amount(Plan plan, int months) {
+            return price(plan) * (months == 12 ? 10 : months);
+        }
+    }
+
+    /**
+     * A studio's storage plan right now. {@code active}: paid up (uploads and new events allowed). After it ends the
+     * galleries stay open until {@code offlineOn} and the photos are deleted on {@code deleteOn} unless renewed.
+     */
+    public record PlanStatus(Plan plan, boolean storagePlan, boolean active, LocalDate paidUntil, long usedBytes,
+                             int limitGb, int extraGb, LocalDate offlineOn, LocalDate deleteOn, StoragePlans plans,
+                             boolean free) {
+    }
+
+    /** After a storage plan ends: galleries stay viewable this long, then go offline; deleted after DELETE_DAYS. */
+    public static final int OFFLINE_DAYS = 15;
+    public static final int DELETE_DAYS = 30;
+    /** Live (Main / Quick) events may go this far past a full plan, so an event is never cut off midway. */
+    static final double LIVE_BUFFER = 1.10;
 
     /** One GB as storage is counted and sold (1024^3 bytes). */
     public static final long GB = 1024L * 1024 * 1024;
@@ -199,7 +250,7 @@ public class BillingService {
 
     public record StudioBilling(UUID studioId, Plan plan, int monthlyQuota, int usedThisMonth, int credits,
                                 int mainCredits, int quickCredits, LocalDate planPaidUntil, boolean packActive,
-                                int clientCredits) {
+                                int clientCredits, int extraStorageGb) {
     }
 
     private final JdbcTemplate jdbc;
@@ -211,7 +262,12 @@ public class BillingService {
     }
 
     record Account(String role, Plan plan, int legacyQuota, int mainCredits, int quickCredits, LocalDate paidUntil,
-                   LocalDate planSince, int clientCredits) {
+                   LocalDate planSince, int clientCredits, int extraStorageGb) {
+        /** A storage plan that is paid up: uploads and new events allowed. */
+        boolean storageActive(LocalDate today) {
+            return plan.storage() && paidUntil != null && !today.isAfter(paidUntil);
+        }
+
         boolean free() {
             return "SUPER_ADMIN".equals(role) || plan == Plan.UNLIMITED;
         }
@@ -231,10 +287,12 @@ public class BillingService {
 
     private Account account(UUID studioId, boolean lock) {
         List<Account> rows = jdbc.query("""
-                SELECT role, plan, monthly_quota, main_credits, quick_credits, plan_paid_until, plan_since, client_credits
+                SELECT role, plan, monthly_quota, main_credits, quick_credits, plan_paid_until, plan_since, client_credits,
+                       extra_storage_gb
                 FROM admin_users WHERE id = ?""" + (lock ? " FOR UPDATE" : ""), (rs, n) -> new Account(rs.getString(1),
                 Plan.valueOf(rs.getString(2)), rs.getInt(3), rs.getInt(4), rs.getInt(5),
-                rs.getDate(6) == null ? null : rs.getDate(6).toLocalDate(), rs.getDate(7).toLocalDate(), rs.getInt(8)), studioId);
+                rs.getDate(6) == null ? null : rs.getDate(6).toLocalDate(), rs.getDate(7).toLocalDate(), rs.getInt(8),
+                rs.getInt(9)), studioId);
         if (rows.isEmpty()) {
             throw ApiException.notFound("Studio");
         }
@@ -278,6 +336,65 @@ public class BillingService {
         Instant lastMonth = monthStart(today.minusMonths(1));
         int unused = Math.max(0, a.monthlyEvents() - charges(studioId, "QUOTA", lastMonth, thisMonth));
         return Math.max(0, unused - charges(studioId, "CARRY", thisMonth, Instant.now().plusSeconds(60)));
+    }
+
+    public StoragePlans storagePlans() {
+        return jdbc.queryForObject("SELECT starter_price, pro_price, studio_price, starter_gb, pro_gb, studio_gb FROM billing_settings",
+                (rs, n) -> new StoragePlans(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getInt(6)));
+    }
+
+    public StoragePlans updateStoragePlans(StoragePlans p) {
+        int[] v = {p.starterPrice(), p.proPrice(), p.studioPrice(), p.starterGb(), p.proGb(), p.studioGb()};
+        for (int x : v) {
+            if (x < 1 || x > 100_000) {
+                throw ApiException.badRequest("INVALID_PRICE", "Prices and storage must be between 1 and 100,000");
+            }
+        }
+        jdbc.update("UPDATE billing_settings SET starter_price = ?, pro_price = ?, studio_price = ?, starter_gb = ?, pro_gb = ?, studio_gb = ?",
+                v[0], v[1], v[2], v[3], v[4], v[5]);
+        return storagePlans();
+    }
+
+    /** Everything a studio stores, all its events whose photos are not deleted (same count as {@link #eventBytes}). */
+    public long studioBytes(UUID studioId) {
+        return jdbc.queryForObject("""
+                SELECT coalesce(sum(p.media_bytes + CASE WHEN p.original_stored THEN p.file_size ELSE 0 END), 0)
+                FROM photos p JOIN events e ON e.id = p.event_id
+                WHERE e.owner_id = ? AND e.photos_deleted_at IS NULL AND p.status = 'READY'""", Long.class, studioId);
+    }
+
+    public PlanStatus planStatus(UUID studioId) {
+        Account a = account(studioId, false);
+        StoragePlans plans = storagePlans();
+        LocalDate until = a.plan().storage() ? a.paidUntil() : null;
+        return new PlanStatus(a.plan(), a.plan().storage(), a.storageActive(today()), until, studioBytes(studioId),
+                a.plan().storage() ? plans.gb(a.plan()) + a.extraStorageGb() : 0, a.extraStorageGb(),
+                until == null ? null : until.plusDays(OFFLINE_DAYS), until == null ? null : until.plusDays(DELETE_DAYS),
+                plans, a.free());
+    }
+
+    /**
+     * Refuses an upload that a storage plan doesn't allow: the plan ended (409 PLAN_ENDED), or the studio's storage is
+     * full (409 STORAGE_FULL; a live event may use {@link #LIVE_BUFFER} more, so it is never cut off midway).
+     * Returns false when the studio is not on a storage plan (the older per-event rules apply).
+     */
+    public boolean checkPlanStorage(UUID studioId, boolean liveEvent, long incomingBytes) {
+        Account a = account(studioId, false);
+        if (a.free() || !a.plan().storage()) {
+            return false;
+        }
+        if (!a.storageActive(today())) {
+            throw ApiException.conflict("PLAN_ENDED", "Your " + a.plan().label() + " plan ended on " + a.paidUntil()
+                    + ". Renew it in the dashboard to upload again; your galleries are still open.");
+        }
+        long limit = (storagePlans().gb(a.plan()) + (long) a.extraStorageGb()) * GB;
+        long used = studioBytes(studioId);
+        if (used + incomingBytes > (liveEvent ? (long) (limit * LIVE_BUFFER) : limit)) {
+            throw ApiException.conflict("STORAGE_FULL", String.format(Locale.ENGLISH,
+                    "Your storage is full (%.1f of %d GB used). Delete an old event's photos or move to a bigger plan.",
+                    used / (double) GB, limit / GB));
+        }
+        return true;
     }
 
     public Settings settings() {
@@ -375,6 +492,14 @@ public class BillingService {
         if (a.free()) {
             return "FREE";
         }
+        if (a.plan().storage()) {
+            if (a.storageActive(today())) {
+                return "PLAN"; // unlimited events; only storage counts
+            }
+            throw new ApiException(HttpStatus.PAYMENT_REQUIRED, "PLAN_ENDED", "Your " + a.plan().label()
+                    + " plan ended on " + a.paidUntil() + ". Renew it to create events.");
+        }
+
         if (type == EventType.CLIENT) {
             if (a.clientCredits() > 0) {
                 jdbc.update("UPDATE admin_users SET client_credits = client_credits - 1 WHERE id = ?", studioId);
@@ -417,7 +542,7 @@ public class BillingService {
         } else if (a.plan() == Plan.MONTHLY) {
             why = "You have used your " + a.monthlyEvents() + " events for this month. " + price;
         } else {
-            why = price + " Buy one to create it.";
+            why = "Choose a monthly plan to create events: unlimited events, and galleries stay open while you keep it.";
         }
         throw new ApiException(HttpStatus.PAYMENT_REQUIRED, "EVENT_PAYMENT_REQUIRED", why);
     }
@@ -533,6 +658,14 @@ public class BillingService {
 
     private Quote quote(UUID studioId, Account a, Purchase p) {
         Settings s = settings();
+        // The storage plans are what the dashboard sells. The older items still price for events bought before them
+        // (and keep their tests), but the dashboard no longer offers them.
+        if (p.item() == Item.PLAN) {
+            Plan wanted = p.plan() == null ? a.plan() : p.plan();
+            if (wanted.storage()) {
+                return storagePlanQuote(studioId, a, wanted, p.quantity());
+            }
+        }
         return switch (p.item()) {
             case MAIN_EVENT, QUICK_EVENT -> {
                 if (a.free()) {
@@ -721,6 +854,33 @@ public class BillingService {
         return monthsLeft(until == null ? null : until.toLocalDate(), today(), activeMonths);
     }
 
+    /**
+     * A storage plan for {@code months} months (12 = a year, charged as 10). Changing from another storage plan that is
+     * still running credits its unused days; moving to a smaller plan needs the photos to fit it.
+     */
+    private Quote storagePlanQuote(UUID studioId, Account a, Plan plan, int months) {
+        if (a.free()) {
+            throw ApiException.badRequest("NOT_NEEDED", "Your account has no storage limit");
+        }
+        if (months < 1 || months > MAX_MONTHS_PER_PAYMENT) {
+            throw ApiException.badRequest("INVALID_MONTHS", "Pay for 1 to " + MAX_MONTHS_PER_PAYMENT + " months at a time");
+        }
+        StoragePlans plans = storagePlans();
+        long used = studioBytes(studioId);
+        if (used > (plans.gb(plan) + (long) a.extraStorageGb()) * GB) {
+            throw ApiException.conflict("TOO_SMALL", String.format(Locale.ENGLISH,
+                    "You store %.1f GB: %s holds %d GB. Delete old events' photos first, or choose a bigger plan.",
+                    used / (double) GB, plan.label(), plans.gb(plan)));
+        }
+        int amount = plans.amount(plan, months);
+        if (a.plan().storage() && a.plan() != plan && a.storageActive(today())) {
+            long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(today(), a.paidUntil());
+            int credit = (int) Math.round(plans.price(a.plan()) * daysLeft / 30.0);
+            amount = Math.max(0, amount - credit);
+        }
+        return new Quote(Item.PLAN, months, plans.price(plan), amount, null, plan, plans.gb(plan), months, 0, 0);
+    }
+
     public static int monthsLeft(LocalDate activeUntil, LocalDate today, int activeMonths) {
         if (activeUntil == null) {
             return Math.max(1, activeMonths);
@@ -840,12 +1000,29 @@ public class BillingService {
                                 plan = ?
                             WHERE id = ?""", plan.name(), Date.valueOf(today()), plan.name(), Date.valueOf(today()),
                             Date.valueOf(today()), quantity, plan.name(), studioId);
+                    if (plan.storage()) {
+                        reopenGalleries(studioId);
+                    }
                 } else {
                     jdbc.update("UPDATE admin_users SET plan_paid_until = (plan_paid_until - make_interval(months => ?))::date WHERE id = ?",
                             quantity, studioId);
                 }
             }
         }
+    }
+
+    /**
+     * On a paid storage plan a gallery has no end date: every gallery of the studio that still has its photos is open
+     * again (also after a lapse) and nothing is scheduled for deletion. Locks from unpaid per-event storage lift too.
+     */
+    void reopenGalleries(UUID studioId) {
+        jdbc.update("""
+                UPDATE events SET active_until = NULL, retention_until = NULL, expiry_warned_for = NULL,
+                       expiry_notified_for = NULL, storage_locked = false,
+                       client_gallery_enabled = CASE WHEN client_gallery_locked THEN true ELSE client_gallery_enabled END,
+                       client_gallery_locked = false
+                WHERE owner_id = ? AND photos_deleted_at IS NULL""", studioId);
+        jdbc.update("UPDATE admin_users SET plan_notice_stage = 0, plan_notice_for = NULL WHERE id = ?", studioId);
     }
 
     /** More open months from the current end (or from today, if it already ended); photos deleted 30 days after. */
@@ -974,13 +1151,14 @@ public class BillingService {
                 SELECT u.id, u.plan, u.monthly_quota, u.main_credits, u.quick_credits, u.plan_paid_until, u.role, u.plan_since,
                        (SELECT count(*) FROM event_charges c WHERE c.owner_id = u.id AND c.kind = 'QUOTA'
                           AND c.created_at >= GREATEST(?, u.plan_since::timestamp AT TIME ZONE 'Asia/Kolkata')),
-                       u.client_credits
+                       u.client_credits, u.extra_storage_gb
                 FROM admin_users u ORDER BY u.created_at""", (rs, n) -> {
             Account a = new Account(rs.getString(7), Plan.valueOf(rs.getString(2)), rs.getInt(3), rs.getInt(4), rs.getInt(5),
-                    rs.getDate(6) == null ? null : rs.getDate(6).toLocalDate(), rs.getDate(8).toLocalDate(), rs.getInt(10));
+                    rs.getDate(6) == null ? null : rs.getDate(6).toLocalDate(), rs.getDate(8).toLocalDate(), rs.getInt(10),
+                    rs.getInt(11));
             return new StudioBilling(rs.getObject(1, UUID.class), a.plan(), a.monthlyEvents(), rs.getInt(9),
-                    a.mainCredits() + a.quickCredits(), a.mainCredits(), a.quickCredits(), a.paidUntil(), a.packActive(today),
-                    a.clientCredits());
+                    a.mainCredits() + a.quickCredits(), a.mainCredits(), a.quickCredits(), a.paidUntil(),
+                    a.packActive(today) || a.storageActive(today), a.clientCredits(), a.extraStorageGb());
         }, Timestamp.from(monthStart()));
     }
 
@@ -998,12 +1176,16 @@ public class BillingService {
         Account before = account(studioId, true);
         if (plan != null && plan != before.plan()) {
             jdbc.update("UPDATE admin_users SET plan = ?, plan_since = ? WHERE id = ?", plan.name(), Date.valueOf(today()), studioId);
-            if (plan.pack() && planPaidUntil == null) {
+            if ((plan.pack() || plan.storage()) && planPaidUntil == null) {
                 jdbc.update("UPDATE admin_users SET plan_paid_until = ? WHERE id = ?", Date.valueOf(today().plusMonths(1)), studioId);
             }
         }
         if (planPaidUntil != null) {
             jdbc.update("UPDATE admin_users SET plan_paid_until = ? WHERE id = ?", Date.valueOf(planPaidUntil), studioId);
+        }
+        Account after = account(studioId, false);
+        if (after.plan().storage() && after.storageActive(today())) {
+            reopenGalleries(studioId);
         }
         if (monthlyQuota != null) {
             if (monthlyQuota < 0 || monthlyQuota > 1000) {
@@ -1023,6 +1205,15 @@ public class BillingService {
         return studios().stream().filter(s -> s.studioId().equals(studioId)).findFirst().orElseThrow();
     }
 
+    /** McreatiK gives a studio storage on top of its plan (a custom deal, or more than the biggest plan). */
+    public void setExtraStorage(UUID studioId, int gb) {
+        if (gb < 0 || gb > 100_000) {
+            throw ApiException.badRequest("INVALID_STORAGE", "Extra storage must be between 0 and 100,000 GB");
+        }
+        account(studioId, false);
+        jdbc.update("UPDATE admin_users SET extra_storage_gb = ? WHERE id = ?", gb, studioId);
+    }
+
     /** A pack due for renewal within {@code days} days, not yet reminded for this period. */
     public record RenewalDue(UUID studioId, String email, String name, Plan plan, LocalDate paidUntil, int price) {
     }
@@ -1032,12 +1223,12 @@ public class BillingService {
         LocalDate today = today();
         return jdbc.query("""
                 SELECT id, email, display_name, plan, plan_paid_until FROM admin_users
-                WHERE plan IN ('MAIN_2', 'MAIN_4', 'QUICK_2', 'QUICK_4') AND NOT disabled
+                WHERE plan IN ('MAIN_2', 'MAIN_4', 'QUICK_2', 'QUICK_4', 'STARTER', 'PRO', 'STUDIO') AND NOT disabled
                   AND plan_paid_until BETWEEN ? AND ? AND plan_reminded_for IS DISTINCT FROM plan_paid_until""",
                 (rs, n) -> {
                     Plan plan = Plan.valueOf(rs.getString(4));
                     return new RenewalDue(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), plan,
-                            rs.getDate(5).toLocalDate(), s.packPrice(plan));
+                            rs.getDate(5).toLocalDate(), plan.storage() ? storagePlans().price(plan) : s.packPrice(plan));
                 }, Date.valueOf(today), Date.valueOf(today.plusDays(days)));
     }
 

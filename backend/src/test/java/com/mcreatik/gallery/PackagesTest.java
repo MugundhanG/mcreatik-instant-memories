@@ -89,8 +89,8 @@ class PackagesTest extends IntegrationTest {
 
     @Test
     void perEventStudiosPayMainAndQuickPricesAndQuickCreditsDoNotCoverMain() throws Exception {
-        event("MAIN").andExpect(status().isPaymentRequired()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("₹2,499")));
-        event("QUICK").andExpect(status().isPaymentRequired()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("₹1,499")));
+        event("MAIN").andExpect(status().isPaymentRequired()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("monthly plan")));
+        event("QUICK").andExpect(status().isPaymentRequired()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("monthly plan")));
 
         buy("{\"item\":\"QUICK_EVENT\",\"quantity\":2,\"utr\":\"" + utr() + "\"}")
                 .andExpect(status().isCreated())
