@@ -42,13 +42,22 @@ public final class Cameras {
                 continue;
             }
             Path dir = CameraSet.dirFor(root, n);
-            var cfg = UploaderConfig.load(dir);
+            var cfg = UploaderConfig.load(dir).map(set::withCameraWifi);
             if (cfg.isPresent()) {
                 Files.createDirectories(cfg.get().watchFolder());
+                cfg.get().save(dir);
                 set.cameras.add(CameraRuntime.start(n, dir, cfg.get(), uploadOriginals));
             }
         }
         return set;
+    }
+
+    /** With Camera Wi-Fi on, every camera of this laptop keeps one fixed login for good (its own port). */
+    UploaderConfig withCameraWifi(UploaderConfig cfg) {
+        if (!cfg.ftp().enabled()) {
+            return cfg;
+        }
+        return cfg.withFtp(com.mcreatik.uploader.config.CameraWifi.load(root).applyTo(cfg.ftp()));
     }
 
     public List<CameraRuntime> all() {
@@ -104,8 +113,8 @@ public final class Cameras {
         UploaderConfig camera1 = first().config();
         int port = CameraSet.portFor(camera1.ftp().port(), ports, CameraSet::portFree);
         ApiModels.CameraCreated created = first().api().addCamera(name);
-        UploaderConfig cfg = CameraSet.newCamera(camera1, created.token(), number, port, created.name(),
-                EventSwitch.defaultRoot());
+        UploaderConfig cfg = withCameraWifi(CameraSet.newCamera(camera1, created.token(), number, port, created.name(),
+                EventSwitch.defaultRoot()));
         Files.createDirectories(cfg.watchFolder());
         Path dir = CameraSet.dirFor(root, number);
         cfg.save(dir);
@@ -166,8 +175,8 @@ public final class Cameras {
                 } catch (ApiException e) {
                     created = api.addCamera(); // the name is taken there: "Camera N"
                 }
-                UploaderConfig cfg = CameraSet.newCamera(newCamera1, created.token(), c.number(), c.config().ftp().port(),
-                        created.name(), EventSwitch.defaultRoot());
+                UploaderConfig cfg = withCameraWifi(CameraSet.newCamera(newCamera1, created.token(), c.number(),
+                        c.config().ftp().port(), created.name(), EventSwitch.defaultRoot()));
                 Files.createDirectories(cfg.watchFolder());
                 cfg.save(c.dir());
             } catch (ApiException | IOException e) {

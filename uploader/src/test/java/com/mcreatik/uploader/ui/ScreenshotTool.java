@@ -38,6 +38,7 @@ public final class ScreenshotTool {
         SwingUtilities.invokeAndWait(() -> Theme.switchTo(Theme.LIGHT));
         setupDialog("01-setup-code-light");
         livePage("02-live-light");
+        addressChanged("03-address-changed-light");
         System.exit(0);
     }
 
@@ -76,6 +77,39 @@ public final class ScreenshotTool {
                     if (f.isShowing() && f instanceof JFrame jf) {
                         SwingUtilities.invokeAndWait(() -> {
                         });
+                        write(name, jf.getContentPane());
+                        jf.dispose();
+                    }
+                }
+            } finally {
+                cameras.closeAll();
+            }
+        }
+    }
+
+    /** Camera FTP on, and the camera last reached this laptop on an address it no longer has (a hotspot restart). */
+    private static void addressChanged(String name) throws Exception {
+        Path root = Files.createTempDirectory("shot-moved");
+        Path photos = root.resolve("McreatiK Photos").resolve("Hanvika - First Birthday").resolve("Camera 1");
+        for (int i = 1; i <= 4; i++) {
+            TestPhotos.write(photos, "_A3A0" + (230 + i) + ".JPG", TestPhotos.jpeg(1200, 800));
+        }
+        int port;
+        try (java.net.ServerSocket s = new java.net.ServerSocket(0)) {
+            port = s.getLocalPort();
+        }
+        try (FakeMcreatikServer server = new FakeMcreatikServer()) {
+            server.eventName = "Hanvika - First Birthday Party";
+            server.cameraName = "Main camera";
+            UploaderConfig config = new UploaderConfig(server.url(), FakeMcreatikServer.TOKEN, photos, 2, "studio-laptop-1a2b",
+                    new UploaderConfig.Ftp(true, port, "cam48f2", "k7p2m9qa"));
+            Cameras cameras = Cameras.start(root.resolve("data"), config, false);
+            try {
+                cameras.first().ftp().simulateCameraAddress("192.168.43.7");
+                UploaderWindow.open(cameras, root.resolve("data"), false);
+                Thread.sleep(7000);
+                for (Frame f : Frame.getFrames()) {
+                    if (f.isShowing() && f instanceof JFrame jf) {
                         write(name, jf.getContentPane());
                         jf.dispose();
                     }

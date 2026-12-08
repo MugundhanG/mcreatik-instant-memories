@@ -202,4 +202,25 @@ class FtpPhotoSourceTest {
         }
         return line;
     }
+
+    @Test
+    void remembersTheLaptopAddressTheCameraUsed() throws Exception {
+        var lan = NetworkAddresses.lan();
+        org.junit.jupiter.api.Assumptions.assumeFalse(lan.isEmpty(), "needs a network address");
+        FTPClient ftp = new FTPClient();
+        ftp.connect(lan.getFirst(), port);
+        assertThat(ftp.login(USER, PASSWORD)).isTrue();
+        long until = System.currentTimeMillis() + 3000; // recorded right after the login reply
+        while (source.status().cameraServerAddress() == null && System.currentTimeMillis() < until) {
+            Thread.sleep(20);
+        }
+        assertThat(source.status().cameraServerAddress()).isEqualTo(lan.getFirst());
+        assertThat(source.status().movedFrom(java.time.Instant.now())).isNull();
+        ftp.logout();
+        ftp.disconnect();
+        // Over localhost (no camera does that) nothing is remembered in its place.
+        FTPClient local = login();
+        assertThat(source.status().cameraServerAddress()).isEqualTo(lan.getFirst());
+        local.disconnect();
+    }
 }

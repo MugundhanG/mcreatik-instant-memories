@@ -218,7 +218,9 @@ The board and cards are JPG files at 300 dpi, with 0.125 in extra on every side 
 2. Start the uploader on each laptop and check it shows **Online** and **this event's name** (see the [Uploader guide](/admin/docs/guide-uploader)).
 3. Take one test shot per camera. It should appear in the gallery within seconds.
 4. Put the QR posters out.
-5. Follow the [Event-day checklist](/admin/docs/guide-event-day). Keep the [Event-day problem playbook](/admin/docs/guide-event-day-problems) open too: it says what to do if anything goes wrong.
+5. **Camera Wi-Fi (Windows, recommended):** press **Use Camera Wi-Fi from this laptop** in the uploader once. The laptop makes its own Wi-Fi for the camera, so its address (always 192.168.137.1) can't change when your phone hotspot restarts. Set the camera up with it once; it stays the same for every event.
+6. **If photos stop:** the uploader shows a red banner with what to type into the camera and plays a sound, and you get an email (after 5 minutes when the uploader knows the cause, after 20 quiet minutes otherwise). Photos taken meanwhile are safe on the card.
+7. Follow the [Event-day checklist](/admin/docs/guide-event-day). Keep the [Event-day problem playbook](/admin/docs/guide-event-day-problems) open too: it says what to do if anything goes wrong.
 
 ## 7. During the event: curate live
 

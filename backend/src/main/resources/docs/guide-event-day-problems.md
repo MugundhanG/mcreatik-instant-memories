@@ -74,14 +74,14 @@ Switch Wi-Fi off, then open the gallery (scan the QR code).
 
 **Symptom.** The camera says it can't connect to the FTP server. The uploader's Camera stage stays grey (**Waiting**) and shows **No photo yet**.
 
-**Most likely cause.** The camera and laptop aren't on the same Wi-Fi, or the Server address typed in the camera is old. The address changes every time the laptop joins another network.
+**Most likely cause.** The camera and laptop aren't on the same Wi-Fi, or the Server address typed in the camera is old. The address changes every time the laptop joins another network, and also when a **phone hotspot restarts** (auto-off, low battery, a call). The uploader then shows a red **Camera can't reach this laptop: its address changed** banner with the new Server in large text, plays a sound, and McreatiK emails you; type that Server into the camera. To stop it for good, use **Camera Wi-Fi from this laptop** (Windows): the Server is then always 192.168.137.1.
 
 **Fix**
 
 1. Put the laptop and the camera on the **same Wi-Fi or hotspot**. Guest Wi-Fi at venues often stops devices talking to each other, so use your phone hotspot.
 2. In the uploader, find **Camera Wi-Fi settings** and compare, one by one, with the camera: **Server** (use **Copy**), **Port** (2121 for Camera 1), **User** and **Password** (press the eye to show it). If the card says a camera "tried to connect with old or wrong settings", that camera still holds another event's settings: retype them. If the Server says **No Wi-Fi**, the laptop isn't on a network yet.
 3. Plain FTP only (Sony: Secure Protocol **Off**). Toggle **Passive mode** in the camera.
-4. Check the laptop's firewall. Windows: allow **McreatiK Instant Memories Uploader** on **Private and Public** networks (a phone hotspot counts as Public). Mac: allow incoming connections for it in System Settings → Network → Firewall → Options.
+4. Check the laptop's firewall. Windows: press **Allow cameras through Windows firewall** in the uploader if it shows (one Windows prompt), or allow **McreatiK Instant Memories Uploader** on **Private and Public** networks (a phone hotspot counts as Public). Mac: allow incoming connections for it in System Settings → Network → Firewall → Options.
 5. Close the uploader, open it again, then turn the camera's Wi-Fi off and on.
 
 **If still broken.** If the uploader shows red **The camera can't send photos** with "could not start on port …", another program is using that port. Close it, or start the uploader with `--ftp-port 2131` and use port 2131 in the camera. Then follow the camera guide's troubleshooting ([Canon](/admin/docs/guide-canon#troubleshooting) · [Sony](/admin/docs/guide-sony#troubleshooting)). Keep shooting, then call McreatiK support. The photos stay on the memory card, and you can add them later with the **Upload photos** card on the event's **Photos** tab.

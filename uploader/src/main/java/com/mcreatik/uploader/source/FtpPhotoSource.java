@@ -73,6 +73,12 @@ public class FtpPhotoSource implements PhotoSource {
     private final AtomicInteger rejectedLogins = new AtomicInteger();
     private volatile Instant lastRejectedAt;
     private volatile String lastRejectedClient;
+    /**
+     * The laptop address the camera last reached us on (what is typed in the camera's "Server"). When the laptop's
+     * addresses no longer include it, a phone hotspot or router gave the laptop a new one and the camera can't
+     * find us: the uploader says so loudly, with the new address.
+     */
+    private volatile String cameraServerAddress;
     /** A camera that sent a photo this recently still counts as connected (it may close the session between shots). */
     public static final java.time.Duration RECENT = java.time.Duration.ofMinutes(3);
 
@@ -147,6 +153,7 @@ public class FtpPhotoSource implements PhotoSource {
                 if (session.getClientAddress() instanceof InetSocketAddress client) {
                     lastClient = client.getAddress().getHostAddress();
                 }
+                rememberServerAddress(session);
                 return super.onLogin(session, request);
             }
 
@@ -178,6 +185,18 @@ public class FtpPhotoSource implements PhotoSource {
         return factory.createServer();
     }
 
+    /** Screenshots and tests only: as if the camera last reached this laptop on {@code address}. */
+    public void simulateCameraAddress(String address) {
+        cameraServerAddress = address;
+    }
+
+    private void rememberServerAddress(FtpSession session) {
+        if (session.getServerAddress() instanceof InetSocketAddress local && local.getAddress() != null
+                && !local.getAddress().isLoopbackAddress()) {
+            cameraServerAddress = local.getAddress().getHostAddress();
+        }
+    }
+
     private void onUploadComplete(FtpSession session, String argument) {
         try {
             FtpFile ftpFile = session.getFileSystemView().getFile(argument);
@@ -195,6 +214,7 @@ public class FtpPhotoSource implements PhotoSource {
             if (session.getClientAddress() instanceof InetSocketAddress client) {
                 lastClient = client.getAddress().getHostAddress();
             }
+            rememberServerAddress(session);
             if (target != null && consumer != null) {
                 consumer.accept(target);
             }
@@ -253,11 +273,17 @@ public class FtpPhotoSource implements PhotoSource {
     public Status status() {
         return new Status(server != null && !server.isStopped(), port, username, password, NetworkAddresses.lan(),
                 filesReceived.get(), lastFileAt, lastClient, error, sessions.size(), rejectedLogins.get(),
-                lastRejectedAt, lastRejectedClient);
+                lastRejectedAt, lastRejectedClient, cameraServerAddress);
     }
 
-    /** The camera itself, as reported to McreatiK: connected now, and when it last sent a photo. */
-    public record CameraState(boolean connected, Instant lastPhotoAt) {
+    /**
+     * The camera itself, as reported to McreatiK: connected now, when it last sent a photo, and what stops it (null:
+     * nothing known), shown on the dashboard.
+     */
+    public record CameraState(boolean connected, Instant lastPhotoAt, String problem) {
+        public CameraState(boolean connected, Instant lastPhotoAt) {
+            this(connected, lastPhotoAt, null);
+        }
     }
 
     public CameraState cameraState() {
@@ -270,12 +296,50 @@ public class FtpPhotoSource implements PhotoSource {
      */
     public record Status(boolean running, int port, String username, String password, List<String> addresses,
                          int filesReceived, Instant lastFileAt, String lastClient, String error, int activeSessions,
-                         int rejectedLogins, Instant lastRejectedAt, String lastRejectedClient) {
+                         int rejectedLogins, Instant lastRejectedAt, String lastRejectedClient,
+                         String cameraServerAddress) {
 
         public Status(boolean running, int port, String username, String password, List<String> addresses,
                       int filesReceived, Instant lastFileAt, String lastClient, String error) {
             this(running, port, username, password, addresses, filesReceived, lastFileAt, lastClient, error, 0, 0, null,
-                    null);
+                    null, null);
+        }
+
+        public Status(boolean running, int port, String username, String password, List<String> addresses,
+                      int filesReceived, Instant lastFileAt, String lastClient, String error, int activeSessions,
+                      int rejectedLogins, Instant lastRejectedAt, String lastRejectedClient) {
+            this(running, port, username, password, addresses, filesReceived, lastFileAt, lastClient, error,
+                    activeSessions, rejectedLogins, lastRejectedAt, lastRejectedClient, null);
+        }
+
+        /**
+         * The laptop's address changed under the camera: it last reached us on an address this laptop no longer has,
+         * and it isn't connected now. Null when that is not the case.
+         */
+        public String movedFrom(Instant now) {
+            if (cameraServerAddress == null || addresses.isEmpty() || addresses.contains(cameraServerAddress)
+                    || cameraConnected(now)) {
+                return null;
+            }
+            return cameraServerAddress;
+        }
+
+        /** A camera tried with old settings (another event, or a login that changed) within ten minutes. */
+        public boolean recentlyRefused(Instant now) {
+            return lastRejectedAt != null && lastRejectedAt.isAfter(now.minusSeconds(600)) && !cameraConnected(now);
+        }
+
+        /** What stops the camera, in words for the studio's dashboard; null when nothing is known to be wrong. */
+        public String problem(Instant now) {
+            String old = movedFrom(now);
+            if (old != null) {
+                return "Camera can't reach the laptop: the laptop's address changed from " + old + " to "
+                        + String.join(" / ", addresses) + ". Type the new Server into the camera.";
+            }
+            if (recentlyRefused(now)) {
+                return "Camera refused: it uses an old User or Password. Type the uploader's camera settings into it.";
+            }
+            return null;
         }
 
         /** Connected only while its FTP session is open, or it sent a file within {@link #RECENT}. */
@@ -285,7 +349,7 @@ public class FtpPhotoSource implements PhotoSource {
         }
 
         public CameraState cameraState(Instant now) {
-            return new CameraState(cameraConnected(now), lastFileAt);
+            return new CameraState(cameraConnected(now), lastFileAt, problem(now));
         }
     }
 

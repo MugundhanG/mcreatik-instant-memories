@@ -38,6 +38,7 @@ import com.mcreatik.uploader.ui.UploaderWindow;
  */
 public final class UploaderMain {
 
+    private static volatile com.mcreatik.uploader.source.HotspotKeeper cameraWifi;
     private static final Logger log = Logger.getLogger(UploaderMain.class.getName());
     /**
      * The embedded FTP server logs every command at INFO; photographers only need problems.
@@ -99,7 +100,16 @@ public final class UploaderMain {
         }
 
         config = applyFtpFlags(config, a);
+        com.mcreatik.uploader.config.CameraWifi wifi = com.mcreatik.uploader.config.CameraWifi.load(a.dataDir);
+        if (config.ftp().enabled()) {
+            config = config.withFtp(wifi.applyTo(config.ftp())); // Camera Wi-Fi: the camera's login never changes
+        }
         config.save(a.dataDir); // persists generated FTP credentials so they never change between runs
+        if (wifi.enabled() && config.ftp().enabled()
+                && com.mcreatik.uploader.source.WindowsHotspot.supported()) {
+            cameraWifi = new com.mcreatik.uploader.source.HotspotKeeper(wifi);
+            cameraWifi.start();
+        }
 
         Cameras cameras = Cameras.start(a.dataDir, config, a.uploadOriginals);
         startCameras = cameras;
@@ -241,6 +251,29 @@ public final class UploaderMain {
                     + " to finish switching.\n\n(" + e.getMessage() + ")", com.mcreatik.uploader.ui.UiTheme.APP_NAME,
                     javax.swing.JOptionPane.INFORMATION_MESSAGE);
             System.exit(0);
+        }
+    }
+
+    /** The laptop's own Camera Wi-Fi while it is on (Windows), else null. */
+    public static com.mcreatik.uploader.source.HotspotKeeper cameraWifi() {
+        return cameraWifi;
+    }
+
+    /**
+     * Switches Camera Wi-Fi on or off for this laptop and restarts the uploader with it, like Change event does. Its
+     * name, password and camera login are made once and kept, also when it is switched off and on again.
+     */
+    public static void setCameraWifi(boolean on) {
+        try {
+            com.mcreatik.uploader.config.CameraWifi.load(startDataDir).withEnabled(on).save(startDataDir);
+            if (on && !com.mcreatik.uploader.source.WindowsFirewall.allowed()) {
+                // One Windows prompt now, so the camera is never blocked on the laptop's own Wi-Fi ("Public" network).
+                com.mcreatik.uploader.source.WindowsFirewall.allow(startCameras.first().config().ftp().port());
+            }
+            restart();
+        } catch (IOException e) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Couldn't save Camera Wi-Fi: " + e.getMessage(),
+                    com.mcreatik.uploader.ui.UiTheme.APP_NAME, javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
 

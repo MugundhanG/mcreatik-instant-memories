@@ -73,7 +73,9 @@ final class EventCard extends Ui.Surface {
         eventStatus.set(statusTone(e.eventStatus()), statusText(e.eventStatus()));
         eventStatus.setVisible(e.eventStatus() != null);
         camera.text(e.uploaderName() == null ? "Camera: …" : e.uploaderName());
-        date.text(dateText(e.eventDate(), e.eventStartTime(), ZoneId.systemDefault()));
+        String wrong = notToday(e.eventDate(), java.time.LocalDate.now(ZoneId.systemDefault()));
+        date.text(dateText(e.eventDate(), e.eventStartTime(), ZoneId.systemDefault()) + (wrong == null ? "" : "  ·  " + wrong));
+        date.tint(wrong == null ? "muted" : "amber");
         connected.text(!s.live().duration().equals("—") ? s.live().duration()
                 : s.live().conn() == com.mcreatik.uploader.ui.LiveState.Conn.ERROR ? "Connection paused" : "Connecting…");
         if (!s.recent().isEmpty()) {
@@ -88,6 +90,17 @@ final class EventCard extends Ui.Surface {
                 });
             }
         }
+    }
+
+    /**
+     * A laptop left connected to an earlier event would send today's photos into another family's gallery: say so
+     * when the event isn't dated today (a day either side is fine: evening events, time zones). Null when fine.
+     */
+    static String notToday(LocalDate day, LocalDate today) {
+        if (day == null || Math.abs(java.time.temporal.ChronoUnit.DAYS.between(day, today)) <= 1) {
+            return null;
+        }
+        return day.isBefore(today) ? "an earlier event: is this today's? Change event…" : "a later event: is this today's? Change event…";
     }
 
     static String dateText(LocalDate day, Instant start, ZoneId zone) {

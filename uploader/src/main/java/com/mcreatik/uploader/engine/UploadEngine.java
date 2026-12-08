@@ -462,7 +462,8 @@ public class UploadEngine implements AutoCloseable {
             var probe = cameraProbe;
             FtpPhotoSource.CameraState cam = probe == null ? null : probe.get();
             ApiModels.HeartbeatResponse response = api.heartbeat(new ApiModels.HeartbeatRequest(
-                    deviceId, counts.pending(), counts.failed(), lastError, APP_VERSION,
+                    deviceId, counts.pending(), counts.failed(),
+                    lastError != null ? lastError : cam == null ? null : cam.problem(), APP_VERSION,
                     cam == null ? null : cam.connected(),
                     cam == null || cam.lastPhotoAt() == null ? null : cam.lastPhotoAt().toString()));
             if (pendingPause != null) {

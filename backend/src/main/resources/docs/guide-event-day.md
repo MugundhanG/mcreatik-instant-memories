@@ -19,9 +19,9 @@ Use this on the day. Print it, or keep it open on a phone. It works for the stud
 
 ## At the venue (30 minutes before guests)
 
-1. **Hotspot on.** iPhone: Maximize Compatibility. Android: 2.4 GHz.
-2. **Laptop:** join the hotspot, plug in the charger, start McreatiK Instant Memories Uploader. Check it shows green **Online** and this event's name and date.
-3. **Check the address.** Make sure the Server in the uploader matches the one in the camera's FTP settings.
+1. **Hotspot on.** iPhone: Maximize Compatibility. Android: 2.4 GHz. Turn off "turn off hotspot automatically", and keep the phone charging.
+2. **Laptop:** join the hotspot, plug in the charger, start McreatiK Instant Memories Uploader. Check it shows green **Online** and this event's name and **today's date** (an amber "earlier event" note means the laptop is still connected to another event: press **Change event…**).
+3. **Camera Wi-Fi (recommended, Windows):** in the uploader press **Use Camera Wi-Fi from this laptop** once. The laptop makes its own Wi-Fi for the camera and its Server is **always 192.168.137.1**, so a hotspot restart can't cut the camera off. Set the camera up with it once; it stays the same for every event. Without it, make sure the Server in the uploader matches the one in the camera.
 4. **Camera:** turn Wi-Fi/FTP on and take one test shot. The uploader should show **1 received this session**, and the pipeline turns green.
 5. **Phone:** scan the event card's QR code. The test photo should be in the gallery.
 6. **Hide the test shot** on the Photos tab if you don't want guests to see it.

@@ -137,6 +137,26 @@ class CamerasTest {
     }
 
     @Test
+    void withCameraWifiEveryCameraKeepsTheLaptopsFixedLogin() throws Exception {
+        int base = freeBasePort();
+        com.mcreatik.uploader.config.CameraWifi wifi = com.mcreatik.uploader.config.CameraWifi.fresh().withEnabled(true);
+        wifi.save(root);
+        try (FakeMcreatikServer server = new FakeMcreatikServer()) {
+            UploaderConfig c1 = new UploaderConfig(server.url(), FakeMcreatikServer.TOKEN, photos.resolve("Event"), 2, "dev",
+                    new UploaderConfig.Ftp(true, base, wifi.user(), wifi.password()));
+            Cameras cameras = Cameras.start(root, c1, false);
+            try {
+                CameraRuntime second = cameras.add();
+                assertThat(second.config().ftp().username()).isEqualTo(wifi.user());
+                assertThat(second.config().ftp().password()).isEqualTo(wifi.password());
+                assertThat(second.config().ftp().port()).isEqualTo(base + 1); // still its own port
+            } finally {
+                cameras.closeAll();
+            }
+        }
+    }
+
+    @Test
     void everyCameraHasItsOwnRandomLoginAndAnotherCamerasLoginIsRefused() throws Exception {
         int base = freeBasePort();
         try (FakeMcreatikServer server = new FakeMcreatikServer()) {
