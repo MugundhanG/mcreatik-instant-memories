@@ -94,6 +94,7 @@ public final class UploaderMain {
             return;
         }
 
+        boolean newLaptop = UploaderConfig.load(a.dataDir).isEmpty();
         UploaderConfig config = resolveConfig(a, headless);
         if (config == null) {
             return;
@@ -101,6 +102,16 @@ public final class UploaderMain {
 
         config = applyFtpFlags(config, a);
         com.mcreatik.uploader.config.CameraWifi wifi = com.mcreatik.uploader.config.CameraWifi.load(a.dataDir);
+        if (newLaptop && config.ftp().enabled() && com.mcreatik.uploader.source.WindowsHotspot.supported()
+                && !com.mcreatik.uploader.config.CameraWifi.decided(a.dataDir)) {
+            // A new Windows laptop: Camera Wi-Fi from the start, so the camera's address can never change under it.
+            // Laptops already in use keep their setup until the studio switches (their cameras hold other settings).
+            wifi = wifi.withEnabled(true);
+            wifi.save(a.dataDir);
+            if (!com.mcreatik.uploader.source.WindowsFirewall.allowed()) {
+                com.mcreatik.uploader.source.WindowsFirewall.allow(config.ftp().port());
+            }
+        }
         if (config.ftp().enabled()) {
             config = config.withFtp(wifi.applyTo(config.ftp())); // Camera Wi-Fi: the camera's login never changes
         }

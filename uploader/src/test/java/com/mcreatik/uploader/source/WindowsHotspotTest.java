@@ -22,7 +22,8 @@ class WindowsHotspotTest {
         // They are passed as environment variables, so quotes or $ in them can't change what runs.
         assertThat(WindowsHotspot.SCRIPT).contains("$env:MK_SSID").contains("$env:MK_PASS");
         assertThat(WindowsHotspot.command()).last().isEqualTo(WindowsHotspot.SCRIPT);
-        assertThat(WindowsHotspot.SCRIPT).contains("TwoPointFourGigahertz").contains("DisableNoConnectionsTimeout");
+        assertThat(WindowsHotspot.SCRIPT).contains("TwoPointFourGigahertz").contains("DisableNoConnectionsTimeout")
+                .contains("GetConnectionProfiles()"); // shares a network without internet too
     }
 
     @Test

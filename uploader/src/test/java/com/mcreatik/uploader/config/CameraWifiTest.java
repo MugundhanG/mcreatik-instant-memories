@@ -36,4 +36,11 @@ class CameraWifiTest {
         assertThat(fixed.password()).isEqualTo(wifi.password());
         assertThat(wifi.withEnabled(false).applyTo(perEvent)).isEqualTo(perEvent);
     }
+
+    @Test
+    void decidedOnlyOnceSaved() throws Exception {
+        assertThat(CameraWifi.decided(dir)).isFalse();
+        CameraWifi.fresh().save(dir); // switched off is a decision too: an update never turns it on by itself
+        assertThat(CameraWifi.decided(dir)).isTrue();
+    }
 }

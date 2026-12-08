@@ -48,6 +48,11 @@ public record CameraWifi(boolean enabled, String ssid, String passphrase, String
                 p.getProperty("user", defaults.user()), p.getProperty("password", defaults.password()));
     }
 
+    /** True once this laptop has Camera Wi-Fi settings (on or off): it was decided, so don't decide again. */
+    public static boolean decided(Path dataDir) {
+        return Files.isRegularFile(dataDir.resolve(FILE));
+    }
+
     public void save(Path dataDir) throws IOException {
         Files.createDirectories(dataDir);
         Properties p = new Properties();
