@@ -80,7 +80,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor G as Guest phone
-  participant W as live.mcreatik.com
+  participant W as im.mcreatik.com
   participant API as Backend
   participant CDN as im-media
   G->>W: Scan QR → /e/{slug}?src=qr

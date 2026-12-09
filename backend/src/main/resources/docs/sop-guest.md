@@ -64,7 +64,7 @@ At the bottom of the gallery you'll find who took the photos (tap **Follow** to 
 - We keep only a random number in your browser to count views and downloads for the studio, never your name or contacts.
 - **Find my photos** (only if your studio added it) is your choice and asks you to agree first. Your selfie is used once and not saved.
 
-The full notice: **live.mcreatik.com/privacy**.
+The full notice: **im.mcreatik.com/privacy**.
 
 ![The privacy notice](images/g-privacy.webp)
 

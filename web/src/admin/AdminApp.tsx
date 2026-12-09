@@ -9,6 +9,7 @@ import { auth, useSession } from './auth'
 import EventsPage from './EventsPage'
 import { DownloadIcon } from './icons'
 import LoginPage from './LoginPage'
+import SignupPage from './SignupPage'
 import EnvBadge from '../shared/EnvBadge'
 
 // McreatiK's documentation (diagrams, Markdown) is a separate download, fetched only when opened.
@@ -136,6 +137,7 @@ export default function AdminApp() {
   return (
     <Routes>
       <Route path="login" element={<LoginPage />} />
+      <Route path="signup" element={<SignupPage />} />
       <Route element={<RequireSession />}>
         <Route path="events/:eventId/print" element={<Suspense fallback={<PageLoader />}><PrintQrPage /></Suspense>} />
         <Route element={<Layout />}>

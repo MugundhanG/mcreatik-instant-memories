@@ -434,6 +434,17 @@ class UploadEngineTest {
     }
 
     @Test
+    void whatStopsTheCameraIsReportedForTheDashboard() throws Exception {
+        startEngine();
+        engine.setCameraProbe(() -> new com.mcreatik.uploader.source.FtpPhotoSource.CameraState(false, null,
+                "Camera can't reach the laptop: the laptop's address changed"));
+        await("problem reported", () -> server.lastHeartbeatBody.contains("address changed"));
+        engine.setCameraProbe(() -> new com.mcreatik.uploader.source.FtpPhotoSource.CameraState(true, null, null));
+        await("problem cleared", () -> server.lastHeartbeatBody.contains("\"cameraConnected\":true")
+                && !server.lastHeartbeatBody.contains("address changed"));
+    }
+
+    @Test
     void aRenameIsSentToTheServerAndShownHere() throws Exception {
         startEngine();
         await("online", () -> engine.status().connection() == EngineStatus.Connection.ONLINE);

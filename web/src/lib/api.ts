@@ -1,5 +1,5 @@
 import type { PreparedPhoto } from '../admin/prepareUpload'
-import type { Account, AdminPhoto, AdminPhotoPage, AdminPhotoQuery, AlbumSelection, BillingSettings, BillingSummary, Brand, Category, EventClient, Gallery, MarkSettings, EventDetail, EventPayment, EventStats, EventStatus, EventSummary, FaceSearchStatus, FaceUsage, FindMeResult, MatchResult, EventType, DocPage, DocPageSummary, GuestAnalytics, HqRequest, HqRequestInput, LoginResponse, OriginalUploadSession, PhotoFacets, Plan, PreparedZip, PublicEvent, PublicPhotoPage, Prices, PublicPricing, Purchase, Studio, StudioBilling, UploaderCredentials } from './types'
+import type { Account, AdminPhoto, AdminPhotoPage, AdminPhotoQuery, AlbumSelection, BillingSettings, BillingSummary, Brand, Category, EventClient, Gallery, MarkSettings, EventDetail, EventPayment, EventStats, EventStatus, EventSummary, FaceSearchStatus, FaceUsage, FindMeResult, MatchResult, EventType, DocPage, DocPageSummary, GuestAnalytics, HqRequest, HqRequestInput, LoginResponse, OriginalUploadSession, PhotoFacets, Plan, PlanStatus, PreparedZip, PublicEvent, PublicPhotoPage, Prices, PublicPricing, Purchase, Studio, StoragePlans, StudioBilling, UploaderCredentials } from './types'
 
 export type BulkPhotoAction = 'LIKE' | 'UNLIKE' | 'HIDE' | 'SHOW' | 'DELETE'
 
@@ -180,6 +180,12 @@ export const adminApi = {
     request<EventDetail>(`/api/admin/events/${eventId}/access`, { method: 'PATCH', body: json(access) }, true),
   login: (email: string, password: string) =>
     request<LoginResponse>('/api/auth/login', { method: 'POST', body: json({ email, password }) }),
+  /** Studio signup: which channels can carry the code (EMAIL now, WHATSAPP once connected) and the free events. */
+  signupOptions: () => request<{ channels: ('EMAIL' | 'WHATSAPP')[]; freeEvents: number }>('/api/auth/signup'),
+  sendSignupCode: (to: string, channel: 'EMAIL' | 'WHATSAPP' = 'EMAIL') =>
+    request<{ channel: string; sentTo: string; expiresInSeconds: number; resendInSeconds: number }>('/api/auth/signup/code', { method: 'POST', body: json({ to, channel }) }),
+  signup: (input: { email: string; code: string; studioName: string; password: string; whatsapp?: string; city?: string }) =>
+    request<LoginResponse>('/api/auth/signup', { method: 'POST', body: json(input) }),
   events: () => request<EventSummary[]>('/api/admin/events', {}, true),
   createEvent: (input: CreateEventInput) =>
     request<EventDetail>('/api/admin/events', { method: 'POST', body: json(input) }, true),
@@ -187,6 +193,9 @@ export const adminApi = {
   updateEvent: (id: string, input: UpdateEventInput) =>
     request<EventDetail>(`/api/admin/events/${id}`, { method: 'PATCH', body: json(input) }, true),
   deleteEvent: (id: string) => request<void>(`/api/admin/events/${id}`, { method: 'DELETE' }, true),
+  /** Deletes a finished event's photos to free storage; confirmName must be the event's name. Cannot be undone. */
+  deleteEventPhotos: (id: string, confirmName: string) =>
+    request<void>(`/api/admin/events/${id}/delete-photos`, { method: 'POST', body: json({ confirmName }) }, true),
   stats: (id: string) => request<EventStats>(`/api/admin/events/${id}/stats`, {}, true),
   photos: (id: string, query: AdminPhotoQuery = {}) => {
     const q = new URLSearchParams()
@@ -279,6 +288,12 @@ export const adminApi = {
   },
   removeStudioLogo: (studioId: string) => request<Brand>(`/api/admin/studios/${studioId}/logo`, { method: 'DELETE' }, true),
   billing: () => request<BillingSummary>('/api/admin/billing', {}, true).then(withBillingDefaults),
+  /** The server's price for a purchase (a plan change credits the unused days of the current plan). */
+  quote: (p: Purchase) => request<{ amount: number; unitPrice: number }>('/api/admin/billing/quote', { method: 'POST', body: json(p) }, true),
+  planStatus: () => request<PlanStatus>('/api/admin/billing/plan', {}, true),
+  storagePlans: () => request<StoragePlans>('/api/admin/billing/storage-plans', {}, true),
+  updateStoragePlans: (p: StoragePlans) =>
+    request<StoragePlans>('/api/admin/billing/storage-plans', { method: 'PUT', body: json(p) }, true),
   /** The studio paid by UPI: what it bought is usable at once, McreatiK checks the transaction later. */
   payByUpi: (purchase: Purchase, utr: string) =>
     request<EventPayment>('/api/admin/billing/payments', { method: 'POST', body: json({ ...purchase, utr }) }, true),
@@ -288,7 +303,7 @@ export const adminApi = {
   rejectPayment: (id: string, note?: string) =>
     request<void>(`/api/admin/billing/payments/${id}/reject`, { method: 'POST', body: json({ note: note ?? null }) }, true),
   studioBilling: () => request<StudioBilling[]>('/api/admin/billing/studios', {}, true),
-  updateStudioBilling: (studioId: string, input: { plan?: Plan; monthlyQuota?: number; addCredits?: number; addQuickCredits?: number; addClientCredits?: number; planPaidUntil?: string }) =>
+  updateStudioBilling: (studioId: string, input: { plan?: Plan; monthlyQuota?: number; addCredits?: number; addQuickCredits?: number; addClientCredits?: number; planPaidUntil?: string; extraStorageGb?: number }) =>
     request<StudioBilling>(`/api/admin/billing/studios/${studioId}`, { method: 'PATCH', body: json(input) }, true),
   faceSearch: (eventId: string) => request<FaceSearchStatus>(`/api/admin/events/${eventId}/face-search`, {}, true),
   setFaceSearch: (eventId: string, change: { enabled?: boolean; privateGallery?: boolean }) =>

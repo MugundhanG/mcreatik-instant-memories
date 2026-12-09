@@ -130,11 +130,22 @@ public class EventService {
             event.setStorageQuotaGb(prices.includedStorageGb(type));
             event.setActiveUntil(request.eventDate().plusMonths(prices.activeMonths()));
         }
+        if ("TRIAL".equals(charge)) {
+            // A new studio's free event: enough to try it at one real event, not to run a business on.
+            LocalDate from = request.eventDate().isAfter(today()) ? request.eventDate() : today();
+            event.setStorageQuotaGb(BillingService.TRIAL_GB);
+            event.setActiveUntil(from.plusDays(BillingService.TRIAL_DAYS));
+        }
+        if ("PLAN".equals(charge)) {
+            // A storage plan: open as long as the plan is paid, storage counted for the whole studio.
+            event.setStorageQuotaGb(0);
+            event.setActiveUntil(null);
+        }
         // McreatiK and unlimited studios may choose the date themselves.
         if (request.retentionUntil() != null && billing.freeAccount(ownerId)) {
             event.setActiveUntil(request.retentionUntil());
         }
-        event.setRetentionUntil(event.getActiveUntil().plusDays(DELETE_AFTER_DAYS));
+        event.setRetentionUntil(event.getActiveUntil() == null ? null : event.getActiveUntil().plusDays(DELETE_AFTER_DAYS));
         events.save(event);
         events.flush();
         billing.recordCharge(owner, event.getId(), charge);
@@ -226,6 +237,26 @@ public class EventService {
                     "Events can't be deleted. You can delete its photos, or ask McreatiK to remove the event.");
         }
         remove(owned(ownerId, eventId));
+    }
+
+    /**
+     * The studio frees its storage: every photo and file of the event is deleted, the event record stays (archived).
+     * The event's name must be typed again; a live event can't be emptied while it is live.
+     */
+    @Transactional
+    public void deletePhotosByStudio(UUID ownerId, UUID eventId, String confirmName) {
+        Event event = owned(ownerId, eventId);
+        if (confirmName == null || !confirmName.trim().equalsIgnoreCase(event.getName().trim())) {
+            throw ApiException.badRequest("CONFIRM_NAME", "Type the event's name exactly to delete its photos");
+        }
+        if (event.getStatus() == EventStatus.LIVE) {
+            throw ApiException.conflict("EVENT_LIVE", "Mark the event Completed first: a live event's photos can't be deleted");
+        }
+        if (event.getStatus() == EventStatus.ARCHIVED && events.photosDeleted(eventId)) {
+            return; // already empty
+        }
+        deleteExpired(event);
+        log.info("Studio {} deleted the photos of event {} to free storage", ownerId, eventId);
     }
 
     /** Removes the event and every stored file (expiry, a deleted studio, or McreatiK deleting it). */
@@ -378,7 +409,7 @@ public class EventService {
                 admins.findById(e.getOwnerId()).map(AdminUser::getDisplayName).orElse(null),
                 branding.ofOwner(e.getOwnerId()), e.isLiveGalleryEnabled(), e.isClientGalleryEnabled(), e.getEventType(),
                 e.getActiveUntil(), e.getStorageQuotaGb(), billing.eventBytes(e.getId()), e.isStorageLocked(), e.isExpired(today()),
-                turnOnBlocked(e, true), turnOnBlocked(e, false), e.isWatermark());
+                turnOnBlocked(e, true), turnOnBlocked(e, false), e.isWatermark(), billing.trialLimits(e.getId()));
     }
 
     /** Guests and the couple see this when McreatiK has turned their gallery off. */

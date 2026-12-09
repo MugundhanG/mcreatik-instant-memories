@@ -30,13 +30,16 @@ import com.mcreatik.gallery.event.EventRepository;
 import com.mcreatik.gallery.event.EventService;
 import com.mcreatik.gallery.face.FakeFaceSearchProvider;
 import com.mcreatik.gallery.face.FaceIndexWorker;
+import com.mcreatik.gallery.face.FacePresence;
+import com.mcreatik.gallery.face.FakeFacePresence;
 import com.mcreatik.gallery.face.FaceSearchProvider;
 import com.mcreatik.gallery.face.FaceSearchService;
 import com.mcreatik.gallery.support.IntegrationTest;
 
 /** "Find my photos" with the in-memory fake engine (no AWS calls). */
 @TestPropertySource(properties = {"gallery.face-search.enabled=true", "gallery.face-search.worker-enabled=false",
-        "gallery.face-search.visitor-per-hour=4", "gallery.face-search.ip-per-hour=300", "gallery.face-search.event-daily-cap=6", "gallery.face-search.collection-prefix=mck-test"})
+        "gallery.face-search.visitor-per-hour=4", "gallery.face-search.ip-per-hour=300", "gallery.face-search.event-daily-cap=6", "gallery.face-search.collection-prefix=mck-test",
+        "gallery.face-search.presence-check=false"})
 class FaceSearchTest extends IntegrationTest {
 
     private static final AtomicInteger IPS = new AtomicInteger();
@@ -52,12 +55,18 @@ class FaceSearchTest extends IntegrationTest {
     @Autowired
     EventRepository eventRepository;
 
+    @Autowired
+    FacePresence facePresence;
+
     FakeFaceSearchProvider fake;
+    FakeFacePresence presence;
 
     @BeforeEach
     void freshFake() {
         fake = (FakeFaceSearchProvider) ((com.mcreatik.gallery.face.MeteredFaceSearchProvider) provider).engine();
         fake.reset();
+        presence = (FakeFacePresence) facePresence;
+        presence.reset();
     }
 
     private static String ip() {
@@ -884,6 +893,70 @@ class FaceSearchTest extends IntegrationTest {
                 .andExpect(jsonPath("$.events[?(@.eventId == '" + id + "')].eventName").value("Usage"));
         // McreatiK only.
         mvc.perform(get("/api/admin/face-usage").header("Authorization", bearer(studioToken(0)))).andExpect(status().isForbidden());
+    }
+
+    private void hide(String photoId, boolean hidden) throws Exception {
+        mvc.perform(patch("/api/admin/photos/" + photoId).header("Authorization", bearer(adminToken()))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"hidden\":" + hidden + "}")).andExpect(status().isOk());
+    }
+
+    private boolean scanned(String photoId) {
+        return jdbc.queryForObject("SELECT face_indexed_at IS NOT NULL FROM photos WHERE id = ?::uuid", Boolean.class, photoId);
+    }
+
+    @Test
+    void hiddenPhotosAreScannedOnlyOnceShown() throws Exception {
+        String event = createEvent("Hidden scan", "LIVE");
+        String id = eventId(event);
+        String up = createUploader(id, "cam");
+        setFaceSearch(id, true);
+        String shown = photo(id, up, "alice");
+        String hidden = photo(id, up, "alice");
+        hide(hidden, true);
+        indexAll();
+        assertThat(scanned(shown)).isTrue();
+        assertThat(scanned(hidden)).isFalse();
+        // Progress counts only what guests can see.
+        mvc.perform(get("/api/admin/events/" + id + "/face-search").header("Authorization", bearer(adminToken())))
+                .andExpect(jsonPath("$.indexed").value(1)).andExpect(jsonPath("$.total").value(1));
+
+        hide(hidden, false);
+        indexAll();
+        assertThat(scanned(hidden)).isTrue();
+        findMe(slug(event), selfieOf("alice"), ip()).andExpect(status().isOk()).andExpect(jsonPath("$.count").value(2));
+    }
+
+    @Test
+    void photosWithNoFaceAreNotSentToTheEngine() throws Exception {
+        String event = createEvent("No face", "LIVE");
+        String id = eventId(event);
+        String up = createUploader(id, "cam");
+        setFaceSearch(id, true);
+        String alice = photo(id, up, "alice");
+        String decor = photo(id, up);
+        presence.noFaceIn(UUID.fromString(decor));
+        indexAll();
+        assertThat(scanned(decor)).isTrue(); // done, without a scan
+        assertThat(jdbc.queryForObject("SELECT face_skipped FROM photos WHERE id = ?::uuid", Boolean.class, decor)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT face_skipped FROM photos WHERE id = ?::uuid", Boolean.class, alice)).isFalse();
+        String matchId = matchIdOf(findMe(slug(event), selfieOf("alice"), ip()));
+
+        // A new photo with no face is no reason to search again for the guest.
+        String rings = photo(id, up);
+        presence.noFaceIn(UUID.fromString(rings));
+        indexAll();
+        fake.searchedByFaceId.clear();
+        getMatch(slug(event), matchId).andExpect(status().isOk()).andExpect(jsonPath("$.hasNew").value(false));
+        refresh(slug(event), matchId, ip()).andExpect(status().isOk()).andExpect(jsonPath("$.count").value(1));
+        assertThat(fake.searchedByFaceId).isEmpty();
+
+        var usage = jdbc.queryForMap("SELECT sum(photos_scanned) AS scanned, sum(photos_skipped) AS skipped FROM face_usage WHERE event_id = ?::uuid", id);
+        assertThat(((Number) usage.get("scanned")).intValue()).isEqualTo(1);
+        assertThat(((Number) usage.get("skipped")).intValue()).isEqualTo(2);
+        mvc.perform(get("/api/admin/face-usage").header("Authorization", bearer(adminToken())))
+                .andExpect(jsonPath("$.events[?(@.eventId == '" + id + "')].photosSkipped").value(2));
+        mvc.perform(get("/api/admin/events/" + id + "/face-search").header("Authorization", bearer(adminToken())))
+                .andExpect(jsonPath("$.indexed").value(3)).andExpect(jsonPath("$.total").value(3));
     }
 
     private ResultActions quote(String token, String eventId) throws Exception {

@@ -16,7 +16,8 @@ public class PublicPricingController {
      * {@code faceSearchMainPrice} / {@code faceSearchQuickPrice}: the "Find my photos" add-on per event (also inside {@code packages} as faceSearchMain / faceSearchQuick).
      */
     public record Pricing(int perEventPrice, int monthlyPrice, int monthlyEvents, int extraEventPrice, String currency,
-                          BillingService.Prices packages, int faceSearchMainPrice, int faceSearchQuickPrice) {
+                          BillingService.Prices packages, int faceSearchMainPrice, int faceSearchQuickPrice,
+                          BillingService.StoragePlans plans) {
     }
 
     private final BillingService billing;
@@ -29,6 +30,6 @@ public class PublicPricingController {
     public Pricing pricing() {
         BillingService.Settings s = billing.settings();
         return new Pricing(s.perEventPrice(), s.monthlyPrice(), MONTHLY_EVENTS, s.extraEventPrice(), "INR",
-                billing.publicPrices(), s.faceSearchMainPrice(), s.faceSearchQuickPrice());
+                billing.publicPrices(), s.faceSearchMainPrice(), s.faceSearchQuickPrice(), billing.storagePlans());
     }
 }

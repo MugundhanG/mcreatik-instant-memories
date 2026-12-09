@@ -48,7 +48,9 @@ public class GalleryLifecycleJob {
     private record Row(UUID eventId, String eventName, String email, String studio, LocalDate date) {
     }
 
-    private static final String PAYING = "u.role <> 'SUPER_ADMIN' AND u.plan <> 'UNLIMITED' AND NOT u.disabled";
+    /** Paying studios on the older per-event rules (storage-plan studios: see StoragePlanJob). */
+    private static final String PAYING = "u.role <> 'SUPER_ADMIN' AND u.plan NOT IN ('UNLIMITED', 'STARTER', 'PRO', 'STUDIO')"
+            + " AND NOT u.disabled";
 
     /** 09:45 in India. */
     @Scheduled(cron = "0 15 4 * * *", zone = "UTC")

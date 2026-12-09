@@ -17,7 +17,11 @@ This is the standard operating procedure for a **photography studio** using Inst
 
 ## 1. First login
 
-1. Open **live.mcreatik.com/admin**, then sign in with the email and temporary password McreatiK sent you. The page checks the email and password as you fill them in.
+**New studio? Create your own account.** Open **im.mcreatik.com/admin/signup** (or press **Create a studio account** on the sign-in page or the pricing page). Enter your studio's name, email, WhatsApp number (optional, for event-day help), city and a password of at least 10 characters, tick the terms and press **Send code**. A 6-digit code arrives by email from connect@mcreatik.com (check spam if it doesn't); it works for 10 minutes. Type it and press **Create account**: you are signed in straight away. **Your first event is free** to try it: 5 GB of photos (about 400), open 14 days from the event date, without Find my photos. Choose a monthly plan at any time to keep that gallery open, add more photos and add Find my photos; nothing is lost. One studio name signs up once per city; if yours is taken by a different studio, contact McreatiK.
+
+If McreatiK created your login instead:
+
+1. Open **im.mcreatik.com/admin**, then sign in with the email and temporary password McreatiK sent you. The page checks the email and password as you fill them in.
 
 ![Staff sign-in page](images/s-login.webp)
 
@@ -54,7 +58,7 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
    - **Quick event:** engagements, small birthdays, baby showers and small corporate events, up to about 200 guests. If more guests turn up, the gallery keeps working and the event page offers **Upgrade to Main**.
    - **Client gallery only:** no live guest gallery and no camera. You upload the edited photos from the dashboard and the couple gets a private gallery to view, select and download. ₹250 per client gallery, plus storage for the months you choose (see 3.1).
 
-   Under the choice, the form tells you how this event is paid for: by your pack, by an event you bought, or the price to pay.
+   Under the choice, the form confirms the event is included in your plan (or tells you to choose or renew a plan).
 3. Enter the **Event name** guests will see (for example "Rahul & Sneha Engagement"), the **Date** and the **Status** (Upcoming for future events).
 4. **Gallery open for:** how many months the gallery stays open. Main and Quick events include 3 months. Each extra month costs ₹75. You pay for it right after creating the event, in the **Change storage & months** window. A client gallery starts at 1 month, and its price is the setup plus the storage for those months.
 5. **Gallery address** is optional. Leave it empty and you get a hard-to-guess address.
@@ -62,62 +66,47 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
 
 ![New event form](images/s-new-event.webp)
 
-### Packages and prices
+### Monthly plans and prices
 
-| | One event | 2 events a month | 4 events a month |
+| Plan | Storage | Per month | Per year (2 months free) |
 | --- | --- | --- | --- |
-| **Main** | ₹2,499 | ₹3,499 | ₹4,999 |
-| **Quick** | ₹1,499 | ₹2,499 | ₹3,999 |
-| **Extra event on a Main pack** (Main or Quick) | | ₹1,499 | ₹999 |
-| **Extra Quick event on a Quick pack** | | ₹999 | ₹799 |
+| **Starter** | 200 GB (about 16,000 full-quality photos) | ₹999 | ₹9,990 |
+| **Pro** | 500 GB (about 41,000 photos) | ₹1,999 | ₹19,990 |
+| **Studio** | 1 TB (about 82,000 photos) | ₹3,499 | ₹34,990 |
 
-- **Monthly packs:** a Main pack also covers Quick events; a Quick pack covers Quick events only.
-- **Extra events:** once this month's pack events (and any carried over) are used, each extra event costs the pack's extra price above, as long as the pack is paid up. **Buy events** and the new-event form show it. A Main event on a Quick pack is the normal ₹2,499. If the pack lapses, events go back to the normal prices.
-- **Carry-over:** unused events carry over to the next month (one month only).
-- **Renewing:** packs are renewed month by month from **Events → Renew pack** (you get an email and a banner a few days before). If you don't renew, nothing stops: new events are charged one by one.
-- **Upgrades:** a Quick event that grows past about 200 guests can be upgraded to Main for ₹1,000.
-- **Bought events** never expire.
-- **Main event on a Quick pack:** while your Quick pack is paid up, a Main event costs ₹1,499 instead of ₹2,499.
+- **Unlimited events** on every plan: Main, Quick and client-only galleries. There is no price per event.
+- **Galleries stay open** for guests and couples as long as you keep your plan. Events have no closing date of their own.
+- **One storage pool:** all your events share the plan's storage. What counts is everything stored: the gallery versions and the full-quality originals. A typical wedding of 2,000 photos with originals is about 25 GB.
+- **Live events are never cut off:** a live event may go up to 10% past a full plan so the day finishes. Client galleries stop taking new photos when the plan is full.
+- **Events → plan bar** shows the storage used of your plan and the paid-until date. We email you at 80% and at 100%.
+- **Free space:** open an old event → **Overview → Gallery & storage → Delete photos to free storage**, and type the event's name to confirm. All its photos are deleted for good (download what you need first); the event stays in your list as a record. Not possible while the event is live.
+- **Bigger plan:** **Renew or change plan** on the Events page. Changing plan credits the days left on your current plan. A smaller plan is only possible once your photos fit it.
 - **Check the event name and date before creating an event.** They are printed on your QR cards and can't be changed afterwards (contact McreatiK if you made a mistake). Studios can't delete events; you can delete photos. Only McreatiK can delete an event.
-- **Client gallery storage:** when you pay the ₹250 setup, you pay for the gallery's storage and months in the same payment.
+- **Upgrades:** Main and Quick only matter for Find my photos pricing (below). A Quick event that grows past about 200 guests can be upgraded to Main.
 
-### 3.1 Storage and how long galleries stay open
+### 3.1 If your plan ends
 
-| | Price |
-| --- | --- |
-| **Client gallery only** | ₹250 setup per gallery + storage, for 1 month unless you choose more |
-| **Storage** | ₹15 per GB per month (1 GB ≈ 80 full-quality photos) |
-| **Main or Quick event** | 25 GB (Main) or 10 GB (Quick) for 3 months included free; extra storage starts at 5 GB (5, 10, 25, 50 or your own number), ₹15 per GB per month |
-| **Change storage & months** | One button: add GB, add months, or both. You see one total and make one UPI payment |
-| **One more month on a Main or Quick event** | ₹15 per GB the gallery holds: 25 GB × ₹15 = ₹375 (Main), 10 GB × ₹15 = ₹150 (Quick) |
+1. **The day after the paid-until date:** new photos and new events are paused. Guests and couples still see every gallery. We email you.
+2. **15 days after it ended:** the galleries go offline ("This gallery has expired"). We email you again.
+3. **30 days after it ended:** all photos are deleted for good. We send a last reminder 5 days before. The events stay in your list as records.
 
-- **What counts:** everything stored for the event, both the gallery versions and the full-quality originals. A typical wedding of 2,000 photos with originals is about 25 GB.
-- **Event page → Overview → Gallery & storage** shows what the event uses, how many more photos fit, and when it closes. **Change storage & months** is the one button for more space or more time. Choose the GB to add (5, 10, 25, 50 or your own number, at least 5), the months to add, or both.
-- **Client galleries** start with 0 GB. Choose the storage when you create it; when it is full, uploads stop with "storage is full" until you add more.
-- **Main and Quick events** are never stopped during the event. If the event uses more than its included storage (25 GB Main, 10 GB Quick), add the extra GB within **14 days of the event date**. If you don't, the couple's gallery is paused (the guests' gallery keeps working) until you add it.
-- **Main and Quick galleries are open 3 months (about 90 days)** from the event date. A client gallery is open for the months you chose, 1 by default, from the day it was created. After that, guests and the couple see "This gallery has expired", and the photos are **deleted for good 30 days later**. The event stays in your list as a record (archived). Studios can't delete events; only McreatiK can. We email you 14 days before and on the day.
-- **More months:** use **Change storage & months** on the same card. You can use it as many times as you need, any time until the deletion date.
-- **How it is charged:** the GB you add are charged for the months the gallery has left (rounded up to whole months), plus all the gallery's GB for the months you add, at ₹15 per GB per month. The included storage (25 GB Main, 10 GB Quick) for 3 months is never charged. A client gallery has no free storage: you choose its months when you create it (setup + GB × ₹15 × months).
-- **Selling it on:** you decide what to charge your couple for the digital gallery. For example, a 25 GB wedding gallery for 3 months is ₹250 + 25 × ₹15 × 3 = ₹1,375 to you (for 1 month it is ₹625), so you could charge your couple ₹2,500 or more for a private online album. Uploading only the edited finals (not every original) keeps the GB, and your cost, down.
+Renew at any point before step 3 and everything comes back at once, nothing lost.
 
-Current prices are always on [the pricing page](https://live.mcreatik.com/pricing).
+Current prices are always on [the pricing page](https://im.mcreatik.com/pricing).
 
 ### Add-on: Find my photos (face search)
 
-**Find my photos** lets guests take a selfie in the live gallery and see only the photos they are in. It is an optional add-on, bought per event or with your monthly pack:
+**Find my photos** lets guests take a selfie in the live gallery and see only the photos they are in. It is an optional add-on, bought per event on top of your plan:
 
 | | Price |
 | --- | --- |
-| **Main event**, one by one | +₹499 |
-| **Quick event**, one by one | +₹299 |
-| **Main 2 pack** with Find my photos | ₹3,999 a month (pack ₹3,499 + ₹500) |
-| **Main 4 pack** with Find my photos | ₹5,999 a month (pack ₹4,999 + ₹1,000) |
-| **Quick 2 pack** with Find my photos | ₹2,999 a month (pack ₹2,499 + ₹500) |
-| **Quick 4 pack** with Find my photos | ₹4,999 a month (pack ₹3,999 + ₹1,000) |
+| **Main event** | ₹1,499 |
+| **Quick event** (up to about 200 guests) | ₹699 |
 
-- **With a pack:** add Find my photos to your pack from any event's **Settings → Face search** (**Add Find my photos to your pack**), paid month by month like the pack. It then covers face search on your pack's events each month (2 or 4): open an event's **Settings → Face search** and switch it on, with nothing more to pay. A Main pack covers Main and Quick events, a Quick pack only Quick events. Once switched on, the event keeps face search even after the month ends. More events than your pack's in a month are bought one by one. The add-on needs a paid-up pack.
+Studios still on an older monthly pack with Find my photos added keep it until the pack's paid-until date.
 
 - **How to buy:** open the event, go to **Settings → Face search** and press **Add face search**. Pay with the same UPI QR and UTR as any other purchase; it switches on once the payment counts. McreatiK can also switch it on for an event (for example a free trial). A client gallery has no guest gallery, so it has no face search.
+- **Which photos are scanned:** photos in the guest gallery that guests can see. **Hidden** photos are not scanned until you show them again (then they are scanned within a minute), and photos with no face in them (decor, rings, food) are skipped automatically. Your client gallery is never scanned.
 - **Switches (Settings → Face search):** once bought for an event, you switch **Find my photos** on and off yourself, like the gallery switches. Turning it off deletes the event's face data; turning it on again scans all photos again. You are never charged twice for the same event.
 - **Private gallery:** a second switch (needs Find my photos on). Guests then see **no photos** until they take a selfie, and after that **only the photos they are in**; nobody sees the whole gallery. Good for families who want privacy. Guests who don't take a selfie see nothing, so tell them clearly on your board. Your client gallery is not affected.
 - **What guests see:** a **Find my photos** button at the top of the live gallery. They read a short notice, tick **I agree**, and the **front camera** opens inside the page (no back camera, no saved photos, so a guest can only search for themselves). A short face scan plays, then a **Photos of you** page.
@@ -140,13 +129,13 @@ Every photo a guest **downloads or shares** from the live gallery carries your s
 - **Per event:** switch it off for one event in the event's **Settings → Logo watermark**; it is on by default.
 - **Instagram:** after a guest's first download they see a **Follow on Instagram** card; after every later download, a small bar at the top: *"Saved ✓ · Photos by your studio · Follow"*.
 
-### Need more events?
+### Pay for your plan
 
-Press **Buy events**, choose **Main** or **Quick** and how many. **Monthly packs** (or **Renew or change pack**) opens the same window for a pack. Then pay:
+Press **See plans** (or **Renew or change plan**) on the Events page. Choose **Starter**, **Pro** or **Studio** and **Monthly** or **Yearly** (a year costs 10 months: 2 months free). Then pay:
 
-Pay with the **UPI QR**: scan it with GPay, PhonePe, Paytm or any UPI app (on a phone, tap **Pay with UPI app**), then type the **UTR** (the UPI transaction ID in your app) and press **I have paid**. The events are ready **at once**; McreatiK confirms the payment within a day. Bought events never expire. If a payment is not received, it is taken back and we contact you (see **Refunds** at the foot of the dashboard).
+Pay with the **UPI QR**: scan it with GPay, PhonePe, Paytm or any UPI app (on a phone, tap **Pay with UPI app**), then type the **UTR** (the UPI transaction ID in your app) and press **I've paid**. Your first payment starts once McreatiK has confirmed it (usually within a few hours); after that, renewals are ready **at once** and McreatiK confirms them within a day. If a payment is not received, it is taken back and we contact you (see **Refunds** at the foot of the dashboard).
 
-![Buy events: pay by UPI QR](images/s-buy-events.webp)
+Studios still on an older monthly pack keep it until its paid-until date, then move to a monthly plan.
 
 ## 4. Connect your cameras
 
@@ -217,7 +206,9 @@ The board and cards are JPG files at 300 dpi, with 0.125 in extra on every side 
 2. Start the uploader on each laptop and check it shows **Online** and **this event's name** (see the [Uploader guide](/admin/docs/guide-uploader)).
 3. Take one test shot per camera. It should appear in the gallery within seconds.
 4. Put the QR posters out.
-5. Follow the [Event-day checklist](/admin/docs/guide-event-day). Keep the [Event-day problem playbook](/admin/docs/guide-event-day-problems) open too: it says what to do if anything goes wrong.
+5. **Camera Wi-Fi (Windows, recommended):** press **Use Camera Wi-Fi from this laptop** in the uploader once. The laptop makes its own Wi-Fi for the camera, so its address (always 192.168.137.1) can't change when your phone hotspot restarts. Set the camera up with it once; it stays the same for every event.
+6. **If photos stop:** the uploader shows a red banner with what to type into the camera and plays a sound, and you get an email (after 5 minutes when the uploader knows the cause, after 20 quiet minutes otherwise). Photos taken meanwhile are safe on the card.
+7. Follow the [Event-day checklist](/admin/docs/guide-event-day). Keep the [Event-day problem playbook](/admin/docs/guide-event-day-problems) open too: it says what to do if anything goes wrong.
 
 ## 7. During the event: curate live
 
@@ -276,7 +267,7 @@ Open the **Client gallery** tab and upload your edited, full-quality photos ther
 
 ### 8.3 How long it stays open
 
-**Settings → Privacy & data** shows when the gallery closes and when its photos are deleted permanently (30 days later). To keep it longer, use **Change storage & months** on the Overview's **Gallery & storage** card (see 3.1). Tell the couple the date so they download in time.
+On a monthly plan the galleries stay open as long as you keep the plan (see 3.1 for what happens if it ends). To free storage after the couple has downloaded their photos, delete the event's photos from **Overview → Gallery & storage**. Tell the couple before you do.
 
 ## 9. Give the couple their login
 
@@ -287,7 +278,7 @@ Open the **Client gallery** tab and upload your edited, full-quality photos ther
 
 ![Couple tab: client login, album limit and the couple's picks](images/s-couple-full.webp)
 
-- **Same email, several events:** the same couple email can have a login on several events. The link is live.mcreatik.com/client/login?event=your-event-address. If they use the plain login page, they choose the event after signing in. A password reset covers all their logins.
+- **Same email, several events:** the same couple email can have a login on several events. The link is im.mcreatik.com/client/login?event=your-event-address. If they use the plain login page, they choose the event after signing in. A password reset covers all their logins.
 - **Send login again:** resends the login with a new temporary password.
 - **Turn off:** blocks the couple's login without deleting anything.
 - **Delete login:** removes it. Their picks are kept with the event.
@@ -334,7 +325,7 @@ Table card text you can copy: "**Scan to see the photos live.** Point your phone
 | "This gallery is currently unavailable" | The gallery is turned off. Turn it on under **Settings → Gallery access**; if the switch shows a reason (paid period ended, storage unpaid, turned off by McreatiK), fix that or contact McreatiK. |
 | Upload says "storage is full" | A client gallery has used its GB. Press **Change storage & months** (Overview → Gallery & storage), then **Retry failed**. |
 | Couple says "This gallery has expired" | Its 3 months have passed. Press **Change storage & months** on the Overview before the deletion date shown there. |
-| Can't create an event (payment needed) | Your pack's events are used up, your pack has ended (renew it), or it's a Main event on a Quick pack. The message says which. Use **Buy events** or **Renew pack**. |
+| Can't create an event (payment needed) | You have no plan yet, or your plan has ended. The message says which. Choose or renew a plan in the window that opens, or from **Events → See plans / Renew**. |
 | Couple says the album limit is reached | Raise the **Album limit** on the Couple tab, or ask them to untick some. |
 
 More: [Event-day checklist and troubleshooting](/admin/docs/guide-event-day) · [Event-day problem playbook](/admin/docs/guide-event-day-problems).

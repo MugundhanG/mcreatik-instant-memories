@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { adminApi } from '../lib/api'
 import { formatCount, formatEventDate } from '../lib/format'
-import type { BillingSummary, EventSummary, Purchase } from '../lib/types'
+import type { BillingSummary, EventSummary, PlanStatus, Purchase, StoragePlan } from '../lib/types'
 import { ShutterLoader } from '../shared/ShutterLoader'
 import { useSession } from './auth'
 import { BuyEventsDialog } from './BuyEventsDialog'
+import { StoragePlanBar } from './StoragePlanBar'
+import { StoragePlanDialog } from './StoragePlanDialog'
 import { isPack, PLAN_LABEL, rupees } from './plans'
 import { applyFilter, EMPTY_FILTER, filterFromParams, filterToParams, isFiltered, type EventFilter, type SortKey } from './eventFilters'
 import { ErrorText, EventStatusBadge } from './ui'
@@ -126,7 +128,14 @@ export default function EventsPage() {
 
   const [billing, setBilling] = useState<BillingSummary | null>(null)
   const [buying, setBuying] = useState<Purchase | null>(null)
-  const loadBilling = () => adminApi.billing().then(setBilling).catch(() => {})
+  const [plan, setPlan] = useState<PlanStatus | null>(null)
+  // Just signed up: say hello and point at the free event.
+  const welcome = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
+  const [choosing, setChoosing] = useState<{ plan?: StoragePlan } | null>(null)
+  const loadBilling = () => {
+    adminApi.billing().then(setBilling).catch(() => {})
+    adminApi.planStatus().then(setPlan).catch(() => {})
+  }
 
   useEffect(() => {
     adminApi.events().then(setEvents).catch((e: Error) => setError(e.message))
@@ -141,7 +150,25 @@ export default function EventsPage() {
           New event
         </Link>
       </div>
-      {billing && !billing.free && <PlanBar billing={billing} onBuy={setBuying} />}
+      {welcome && (
+        <div role="status" data-testid="welcome" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <b>Welcome to McreatiK Instant Memories!</b> Your first event is free (5 GB of photos, open 14 days): press <b>New event</b> to create it, then install the uploader to connect your camera.
+          {' '}<Link to="/admin/docs" className="underline underline-offset-2">Read the studio guide</Link>
+        </div>
+      )}
+      {billing && (billing.trialEvents ?? 0) > 0 && !welcome && (
+        <div role="status" data-testid="trial-left" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          You have <b>1 free event</b> to try McreatiK: 5 GB of photos, open 14 days. Press <b>New event</b> to create it.
+        </div>
+      )}
+      {plan && !plan.free && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
+      {billing && !billing.free && isPack(billing.plan) && <PlanBar billing={billing} onBuy={setBuying} />}
+      {choosing && billing && plan && (
+        <StoragePlanDialog billing={billing} status={plan} initialPlan={choosing.plan} onClose={() => setChoosing(null)} onPaid={() => {
+          setChoosing(null)
+          loadBilling()
+        }} />
+      )}
       {buying && billing && (
         <BuyEventsDialog billing={billing} purchase={buying} onClose={() => setBuying(null)} onPaid={() => {
           setBuying(null)

@@ -58,7 +58,7 @@ public final class EventDtos {
                               boolean liveGalleryEnabled, boolean clientGalleryEnabled, EventType eventType,
                               LocalDate activeUntil, int storageQuotaGb, long storageBytes, boolean storageLocked,
                               boolean expired, String liveGalleryBlocked, String clientGalleryBlocked,
-                              boolean watermark) {
+                              boolean watermark, boolean freeTrial) {
     }
 
     /**

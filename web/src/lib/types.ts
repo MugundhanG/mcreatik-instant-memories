@@ -184,6 +184,8 @@ export interface EventDetail {
   expired?: boolean
   /** The studio's logo on photos guests download and share (on by default). */
   watermark?: boolean
+  /** A new studio's free trial event (5 GB, open 14 days, no Find my photos) until the studio takes a plan. */
+  freeTrial?: boolean
 }
 
 /** The camera itself (its FTP session), apart from the laptop: UNKNOWN for an older uploader app. */
@@ -422,8 +424,40 @@ export interface AlbumSelection {
   selected: { photoId: string; fileName: string; thumbnailUrl: string | null; selectedAt: string; selectedBy: string | null; categoryId: string | null }[]
 }
 
-/** PER_EVENT: every event bought. MAIN_2 … QUICK_4: monthly packs. MONTHLY: the older monthly plan. */
-export type Plan = 'PER_EVENT' | 'MAIN_2' | 'MAIN_4' | 'QUICK_2' | 'QUICK_4' | 'MONTHLY' | 'UNLIMITED'
+/** STARTER, PRO, STUDIO: the monthly storage plans sold now (unlimited events, one storage pool). PER_EVENT,
+ *  MAIN_2 … QUICK_4 and MONTHLY: older plans, still honoured for studios already on them. */
+export type Plan = 'PER_EVENT' | 'MAIN_2' | 'MAIN_4' | 'QUICK_2' | 'QUICK_4' | 'MONTHLY' | 'UNLIMITED' | 'STARTER' | 'PRO' | 'STUDIO'
+
+export type StoragePlan = 'STARTER' | 'PRO' | 'STUDIO'
+
+/** Prices (₹ a month) and storage (GB) of the three monthly plans. A year costs 10 months. */
+export interface StoragePlans {
+  starterPrice: number
+  proPrice: number
+  studioPrice: number
+  starterGb: number
+  proGb: number
+  studioGb: number
+}
+
+/** The logged-in studio's storage plan right now. */
+export interface PlanStatus {
+  plan: Plan
+  /** On one of the monthly storage plans. */
+  storagePlan: boolean
+  /** Paid up: uploads and new events are allowed. */
+  active: boolean
+  paidUntil: string | null
+  usedBytes: number
+  /** The plan's GB plus any extra McreatiK gave; 0 when not on a storage plan. */
+  limitGb: number
+  extraGb: number
+  /** After the plan ends: galleries go offline on this day, and photos are deleted on deleteOn. */
+  offlineOn: string | null
+  deleteOn: string | null
+  plans: StoragePlans
+  free: boolean
+}
 
 /** MAIN: weddings and big events. QUICK: up to ~200 guests. CLIENT: a couple's gallery without a live guest gallery. */
 export type EventType = 'MAIN' | 'QUICK' | 'CLIENT'
@@ -575,6 +609,8 @@ export interface BillingSummary {
   prices: Prices
   /** Client galleries paid for and not created yet. */
   clientCredits: number
+  /** Free trial events left (a new studio's one small free event). */
+  trialEvents?: number
 }
 
 export interface StudioBilling {
@@ -588,6 +624,8 @@ export interface StudioBilling {
   planPaidUntil: string | null
   packActive: boolean
   clientCredits: number
+  /** GB McreatiK adds to this studio's storage plan. */
+  extraStorageGb?: number
 }
 
 export interface BillingSettings {
@@ -637,6 +675,8 @@ export interface FaceUsageEvent {
   photosScanned: number
   facesIndexed: number
   searches: number
+  /** Photos the local check found no face in: never sent to AWS, so not billed. */
+  photosSkipped: number
   firstDay: string | null
   lastDay: string | null
 }
@@ -646,6 +686,7 @@ export interface FaceUsageDay {
   photosScanned: number
   facesIndexed: number
   searches: number
+  photosSkipped: number
 }
 
 export interface FaceUsage {
@@ -663,4 +704,8 @@ export interface PublicPricing {
   extraEventPrice: number
   currency: 'INR'
   packages?: Prices
+  faceSearchMainPrice?: number
+  faceSearchQuickPrice?: number
+  /** The monthly storage plans (older servers omit them). */
+  plans?: StoragePlans
 }

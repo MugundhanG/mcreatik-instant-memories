@@ -21,7 +21,7 @@ This is the standard operating procedure for the **McreatiK super admin**: the p
 
 ## 1. Sign in
 
-1. Open **live.mcreatik.com/admin**.
+1. Open **im.mcreatik.com/admin**.
 2. Enter the McreatiK email and password and press **Sign in**.
 
 ![Staff sign-in page](images/s-login.webp)
@@ -44,10 +44,14 @@ As the super admin you see extra menu items that studios never see: **Studios**,
 
 ## 3. Add a studio
 
+Most studios now sign up themselves at **im.mcreatik.com/admin/signup** with an email code. Each one starts with **one free trial event** (5 GB, open 14 days from the event date, no Find my photos; uploads stop at 5 GB plus 10%; taking a plan lifts all three), and you get an email "[New studio] name" with their email, WhatsApp number and city: call or message them the same day. Their first payment is held until you approve it (4.1), like any new studio. Signup codes: 10 minutes, 5 tries, one per minute and 5 an hour per email. A studio name can sign up once per city ("STUDIO_EXISTS"); for a real second studio of the same name, create its login yourself below.
+
+To create a login for a studio yourself:
+
 1. Go to **Studios** and press **Add studio**.
 2. Fill in **Studio name** (shown on their dashboard) and **Login email**.
 3. Optional: **WhatsApp number**. It is only used to open the chat for you; it is not saved.
-4. Choose the **Plan**: Per event, a monthly pack, or Unlimited. It can be changed any time.
+4. Choose the **Plan**: Starter, Pro, Studio or Unlimited. It can be changed any time.
 5. Keep the generated **Temporary password**, or press **New** for another.
 6. Press **Create studio login**.
 
@@ -78,10 +82,10 @@ Payments arrive in **Pricing & payments → Payments to check** with the amount 
 
 Open a studio on the **Studios** page to see its events, photos and storage.
 
-- **Plan:** Per event, one of the four monthly packs (Main or Quick, 2 or 4 events a month) or Unlimited.
-- **Packs:** the line shows this month's usage and the **paid until** date. Moving a studio onto a pack counts as its first month paid. If they renewed outside the app, set the date by hand. A pack whose date has passed (plus 3 days) shows **ended**, and new events are charged one by one.
-- **Available:** each studio shows the events it can still use (bought Main and Quick events plus what is left in this month's pack) and its client galleries. Press **+** or **−** beside **Main**, **Quick** or **Client** to give or take back one at a time (for example a free first event, or a refund). A count never goes below 0.
-- **Storage and open dates:** studios buy storage and months per event themselves with **Change storage & months**. Your own and Unlimited studios have no storage limits and can set an event's open-until date by hand in Settings → Privacy & data.
+- **Plan:** Starter, Pro or Studio (the monthly storage plans sold now) or Unlimited. Older studios may still show Per event or a monthly pack until they move.
+- **Paid until:** moving a studio onto a plan counts as its first month paid. If they paid outside the app, set the date by hand. A plan whose date has passed shows **ended**: uploads and new events stop, galleries go offline 15 days after, and photos are deleted 30 days after (the studio gets an email at each step).
+- **Extra GB:** beside a storage plan, add GB to that studio's plan (for example a goodwill top-up). It is added to whichever plan they are on.
+- **Storage:** the studio sees its used storage of the plan on its Events page. It frees space by deleting a finished event's photos itself. Your own and Unlimited studios have no storage limits.
 - **Edit branding:** fix the studio's name, Instagram or logo size if they need help.
 - **McreatiK's own branding:** edit it from **Account**, or from the McreatiK row on the Studios page. Fields left empty keep the built-in McreatiK design. On the guest cover, the McreatiK logo sits without a card; a studio's logo sits on a light card.
 - **Reset password:** creates a new temporary password to send them.
@@ -89,13 +93,17 @@ Open a studio on the **Studios** page to see its events, photos and storage.
 
 ### 4.3 Payment settings and prices
 
-On the **Pricing & payments** page, under **Payments & prices**, set your **UPI ID**, the **name shown in the UPI app**, and every price: Main and Quick single events, the four monthly packs and each pack's extra-event price (a Main pack's covers Quick events too), the upgrade price, after how many guests a Quick event is offered the upgrade, the storage price per GB per month, the GB included with live events, the client gallery setup price and how many months a gallery stays open, Find my photos one by one (Main and Quick) and what Find my photos adds to each pack a month (Main 2 ₹500, Main 4 ₹1,000, Quick 2 ₹500, Quick 4 ₹1,000 by default; studios see the pack's total). Studios see the prices in Buy events, the new-event form and the public pricing page. Press **Save**.
+On the **Pricing & payments** page, **Monthly plans** sets each plan's price a month and storage (Starter ₹999 / 200 GB, Pro ₹1,999 / 500 GB, Studio ₹3,499 / 1 TB by default; a year is charged as 10 months). Studios and the public pricing page see the change at once.
+
+Under **Payments & prices**, set your **UPI ID**, the **name shown in the UPI app**, the **Find my photos** prices (Main and Quick), and the older prices still used by studios on a pack until they move: Main and Quick single events, the four monthly packs and each pack's extra-event price (a Main pack's covers Quick events too), the upgrade price, after how many guests a Quick event is offered the upgrade, the storage price per GB per month, the GB included with live events, the client gallery setup price and how many months a gallery stays open, Find my photos one by one (Main and Quick) and what Find my photos adds to each pack a month (Main 2 ₹500, Main 4 ₹1,000, Quick 2 ₹500, Quick 4 ₹1,000 by default; studios see the pack's total). Studios see the prices in Buy events, the new-event form and the public pricing page. Press **Save**.
 
 ### 4.4 Face search usage (what AWS really costs)
 
 The **Face search usage** page (McreatiK only) shows, per event, what Find my photos used on AWS: **photos scanned**, **faces stored** and **guest searches** (selfie searches plus automatic updates), counted as AWS bills them, from 25 November 2026. Pick **This month**, **Last month** or **Last 90 days**.
 
-- It turns the counts into an **estimated cost** with AWS's list prices (US$0.001 per photo or search, US$0.00001 per face a month, ₹90 per US$, 18% GST; change them on the page to match your bill).
+- **Skipped (no face):** before a photo goes to AWS, a small face check on our own server looks at it. Photos with no face (decor, rings, food, hands) are never sent, so AWS never bills them; the page shows how many were skipped and the money **saved by skipping**. The check leans towards sending: when it is unsure, the photo goes to AWS. Hidden photos are not sent either, until the studio shows them again.
+
+- It turns the counts into an **estimated cost** with AWS's list prices (Mumbai: US$0.00125 per photo or search, US$0.000012 per face a month, ₹90 per US$, 18% GST; change them on the page to match your bill).
 - **Averages per Main and per Quick event** sit next to what studios pay for face search (one by one, and a pack's share per event), with the difference, so you can see whether an event made or lost money.
 - Events a studio did not pay for (**Paid: no**) are your free trials.
 - The **AWS bill** (Billing and Cost Management in the AWS console) is the real figure; use this page to see which events and studios drove it.
@@ -172,7 +180,7 @@ Have this ready on any event day:
 2. Deploy beta on VM #2 and open `beta.live.mcreatik.com` (look for the amber BETA badge).
 3. Test the change: sign in, create an event, copy a connection code (its server must be `api.beta…`), upload a photo, open the guest gallery on a phone, send a password reset (subject starts with `[BETA]`).
 4. Only when everything works, merge `beta` into `main`; wait for the `:latest` image and the live web deploy.
-5. Deploy production on VM #1, check `https://im-api.mcreatik.com/actuator/health` and `live.mcreatik.com`. If anything is wrong, run `deploy/oracle/rollback.sh`.
+5. Deploy production on VM #1, check `https://im-api.mcreatik.com/actuator/health` and `im.mcreatik.com`. If anything is wrong, run `deploy/oracle/rollback.sh`.
 6. Not during a live event. Details: [Deployment](/admin/docs/deployment).
 
 ## 10. Server-down runbook (event day)
@@ -183,9 +191,9 @@ Use this when a studio says the uploader shows **Reconnecting** or **Offline** a
 
 **1. Is it really the server?** (1 minute)
 
-1. Open `https://im-api.mcreatik.com/actuator/health` in a browser. The page must show `UP`. If UptimeRobot (see [Deployment](/admin/docs/deployment)) already alerted you, the monitors tell you which one failed: the health keyword, `live.mcreatik.com`, or the gallery link.
-2. `live.mcreatik.com` (the website) loads but the health URL doesn't: the backend is the problem. Steps 2 to 5.
-3. `live.mcreatik.com` doesn't load either: check Cloudflare (the web app is built and served there; see Deployment, "Deploying the web app").
+1. Open `https://im-api.mcreatik.com/actuator/health` in a browser. The page must show `UP`. If UptimeRobot (see [Deployment](/admin/docs/deployment)) already alerted you, the monitors tell you which one failed: the health keyword, `im.mcreatik.com`, or the gallery link.
+2. `im.mcreatik.com` (the website) loads but the health URL doesn't: the backend is the problem. Steps 2 to 5.
+3. `im.mcreatik.com` doesn't load either: check Cloudflare (the web app is built and served there; see Deployment, "Deploying the web app").
 
 **2. Look on the VM.** Connect with `ssh mcreatik-im`, then:
 

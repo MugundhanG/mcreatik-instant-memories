@@ -1,4 +1,4 @@
-// Cloudflare Workers static-assets deployment of the web app (guest gallery + admin dashboard).
+// Cloudflare Workers deployment of the web app (guest gallery + admin dashboard).
 // Cloudflare build settings: root directory `web`, build command `npm run build`,
 // deploy command `npx wrangler deploy`, build variable VITE_API_BASE_URL=https://im-api.mcreatik.com.
 // Beta: `npx wrangler deploy --env beta` (Worker mcreatik-instant-memories-beta), built with VITE_API_BASE_URL,
@@ -6,8 +6,12 @@
 {
   "name": "mcreatik-instant-memories",
   "compatibility_date": "2026-10-01",
+  // Forwards the old im.mcreatik.com address to im.mcreatik.com, then serves the static files.
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     // Client-side routes (/e/:slug, /admin/...) all serve index.html.
     "not_found_handling": "single-page-application"
   },
@@ -17,6 +21,7 @@
       "name": "mcreatik-instant-memories-beta",
       "assets": {
         "directory": "./dist",
+        "binding": "ASSETS",
         "not_found_handling": "single-page-application"
       }
     }

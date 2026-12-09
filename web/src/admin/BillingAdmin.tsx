@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { adminApi, ApiError } from '../lib/api'
 import { timeAgo } from '../lib/format'
-import type { BillingSettings, EventPayment, Plan, StudioBilling } from '../lib/types'
-import { FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, isPack, PACK_EVENTS, PACKS, packShortName, PLAN_LABEL } from './plans'
+import type { BillingSettings, EventPayment, Plan, StoragePlans, StudioBilling } from '../lib/types'
+import { FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, isPack, isStoragePlan, PACK_EVENTS, PACKS, packShortName, PLAN_LABEL, STORAGE_PLANS } from './plans'
 import { Button, Card, ErrorText, Field, inputClass } from './ui'
 import { useConfirm } from './useConfirm'
 
@@ -14,7 +14,7 @@ function paymentFor(p: EventPayment): string {
   switch (p.item) {
     case 'QUICK_EVENT': return `${n} Quick event${n === 1 ? '' : 's'}`
     case 'UPGRADE': return `Upgrade to Main${p.eventName ? `: ${p.eventName}` : ''}`
-    case 'PLAN': return `${n} month${n === 1 ? '' : 's'} · ${p.plan ? PLAN_LABEL[p.plan] : 'pack'}`
+    case 'PLAN': return `${p.months || n} month${(p.months || n) === 1 ? '' : 's'} · ${p.plan ? PLAN_LABEL[p.plan] : 'pack'}`
     case 'STORAGE': return `${n} GB storage${p.eventName ? `: ${p.eventName}` : ''}`
     case 'CLIENT_SETUP': return `${n} client galler${n === 1 ? 'y' : 'ies'}`
     case 'STORAGE_EXTEND': return `${n} GB${p.months ? ` + ${p.months} month${p.months === 1 ? '' : 's'}` : ''}${p.eventName ? `: ${p.eventName}` : ''}`
@@ -77,6 +77,49 @@ export function PaymentsToCheck({ onChange }: { onChange: () => void }) {
           </li>
         ))}
       </ul>
+    </Card>
+  )
+}
+
+/** The three monthly storage plans: their price a month and storage. Studios see the change at once. */
+export function StoragePlansCard() {
+  const [p, setP] = useState<StoragePlans | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    adminApi.storagePlans().then(setP).catch(() => {})
+  }, [])
+  if (!p) return null
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    try {
+      setP(await adminApi.updateStoragePlans(p))
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not save')
+    }
+  }
+  const num = (k: keyof StoragePlans) => (e: React.ChangeEvent<HTMLInputElement>) => setP({ ...p, [k]: Number(e.target.value) || 0 })
+  const rows = [['Starter', 'starterPrice', 'starterGb'], ['Pro', 'proPrice', 'proGb'], ['Studio', 'studioPrice', 'studioGb']] as const
+  return (
+    <Card title="Monthly plans">
+      <form onSubmit={save} className="space-y-3" data-testid="storage-plans-settings">
+        <p className="text-sm text-muted">Unlimited events; studios pay for storage. A year is charged as 10 months.</p>
+        {rows.map(([name, price, gb]) => (
+          <div key={name} className="grid grid-cols-[5rem_1fr_1fr] items-end gap-3">
+            <span className="pb-2 text-sm font-medium">{name}</span>
+            <Field label="₹ a month"><input className={inputClass} inputMode="numeric" aria-label={`${name} price`} value={p[price]} onChange={num(price)} /></Field>
+            <Field label="Storage (GB)"><input className={inputClass} inputMode="numeric" aria-label={`${name} storage`} value={p[gb]} onChange={num(gb)} /></Field>
+          </div>
+        ))}
+        <ErrorText>{error}</ErrorText>
+        <div className="flex items-center justify-end gap-3">
+          {saved && <span role="status" className="text-sm text-emerald-700">Saved ✓</span>}
+          <Button type="submit" variant="primary">Save plans</Button>
+        </div>
+      </form>
     </Card>
   )
 }
@@ -221,25 +264,29 @@ export function StudioPlan({ billing, onChange }: { billing: StudioBilling; onCh
   const [main, setMain] = useState(billing.mainCredits)
   const [quick, setQuick] = useState(billing.quickCredits)
   const [client, setClient] = useState(billing.clientCredits)
+  const [extraGb, setExtraGb] = useState(String(billing.extraStorageGb ?? 0))
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const planChanged = plan !== billing.plan
   const quotaChanged = plan === 'MONTHLY' && Number(quota) !== billing.monthlyQuota && Number.isInteger(Number(quota))
-  const paidChanged = isPack(plan) && paidUntil !== '' && paidUntil !== (billing.planPaidUntil ?? '')
-  const dirty = planChanged || quotaChanged || paidChanged || main !== billing.mainCredits || quick !== billing.quickCredits || client !== billing.clientCredits
+  const dated = isPack(plan) || isStoragePlan(plan)
+  const paidChanged = dated && paidUntil !== '' && paidUntil !== (billing.planPaidUntil ?? '')
+  const extraChanged = isStoragePlan(plan) && Number.isInteger(Number(extraGb)) && Number(extraGb) >= 0 && Number(extraGb) !== (billing.extraStorageGb ?? 0)
+  const dirty = planChanged || quotaChanged || paidChanged || extraChanged || main !== billing.mainCredits || quick !== billing.quickCredits || client !== billing.clientCredits
 
   // A newly chosen pack starts with its whole month; the current one shows what is left.
   const perMonth = PACK_EVENTS[plan] ?? 0
   const used = planChanged ? 0 : billing.usedThisMonth
   const packLeft = isPack(plan) && (planChanged || billing.packActive) ? Math.max(0, perMonth - used) : 0
-  const plans: Plan[] = ['PER_EVENT', ...PACKS, 'UNLIMITED', ...(billing.plan === 'MONTHLY' ? ['MONTHLY' as Plan] : [])]
+  // Monthly storage plans are what studios buy now; the older packs stay listed for studios still on them.
+  const plans: Plan[] = [...STORAGE_PLANS, 'UNLIMITED', 'PER_EVENT', ...PACKS, ...(billing.plan === 'MONTHLY' ? ['MONTHLY' as Plan] : [])]
 
   const edit = <T,>(set: (v: T) => void) => (v: T) => { setSaved(false); set(v) }
   const reset = () => {
     setPlan(billing.plan); setQuota(String(billing.monthlyQuota)); setPaidUntil(billing.planPaidUntil ?? '')
-    setMain(billing.mainCredits); setQuick(billing.quickCredits); setClient(billing.clientCredits); setError(null)
+    setMain(billing.mainCredits); setQuick(billing.quickCredits); setClient(billing.clientCredits); setExtraGb(String(billing.extraStorageGb ?? 0)); setError(null)
   }
   const save = async () => {
     setBusy(true)
@@ -249,6 +296,7 @@ export function StudioPlan({ billing, onChange }: { billing: StudioBilling; onCh
         ...(planChanged ? { plan } : {}),
         ...(quotaChanged ? { monthlyQuota: Number(quota) } : {}),
         ...(paidChanged ? { planPaidUntil: paidUntil } : {}),
+        ...(extraChanged ? { extraStorageGb: Number(extraGb) } : {}),
         ...(main !== billing.mainCredits ? { addCredits: main - billing.mainCredits } : {}),
         ...(quick !== billing.quickCredits ? { addQuickCredits: quick - billing.quickCredits } : {}),
         ...(client !== billing.clientCredits ? { addClientCredits: client - billing.clientCredits } : {}),
@@ -288,7 +336,21 @@ export function StudioPlan({ billing, onChange }: { billing: StudioBilling; onCh
           {!planChanged && !billing.packActive && <span className="text-xs font-medium text-red-700">ended</span>}
         </>
       )}
-      {plan !== 'UNLIMITED' && (
+      {isStoragePlan(plan) && (
+        <>
+          <span className="text-muted">paid until</span>
+          {planChanged && !paidUntil
+            ? <span className="text-muted">a month from today</span>
+            : <input type="date" aria-label="Paid until" value={paidUntil} onChange={(e) => edit(setPaidUntil)(e.target.value)}
+                className={`h-8 rounded-md border bg-white px-2 text-sm ${planChanged || billing.packActive ? 'border-line' : 'border-red-300 text-red-700'}`} />}
+          {!planChanged && !billing.packActive && <span className="text-xs font-medium text-red-700">ended</span>}
+          <span className="text-muted">· extra</span>
+          <input aria-label="Extra storage (GB)" inputMode="numeric" value={extraGb} onChange={(e) => edit(setExtraGb)(e.target.value)}
+            className="h-8 w-16 rounded-md border border-line bg-white px-2 text-center text-sm tabular-nums" />
+          <span className="text-muted">GB</span>
+        </>
+      )}
+      {plan !== 'UNLIMITED' && !isStoragePlan(plan) && (
         <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-2" data-testid={`available-${billing.studioId}`}>
           <span className="text-xs font-medium">
             Available: <b className="tabular-nums">{main + quick + packLeft}</b> events

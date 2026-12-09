@@ -7,7 +7,7 @@ public final class MailSignature {
 
     private static final String LOGO_PATH = "/email/mk-logo.png";
     /** Production logo, and the fallback when no usable public gallery base URL is configured. */
-    public static final String LOGO_URL = "https://live.mcreatik.com" + LOGO_PATH;
+    public static final String LOGO_URL = "https://im.mcreatik.com" + LOGO_PATH;
     public static final String WEBSITE = "https://mcreatik.com";
     public static final String INSTAGRAM = "https://instagram.com/mcreatik.studios";
     public static final String WHATSAPP = "https://wa.me/919952758545";

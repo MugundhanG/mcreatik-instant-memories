@@ -1,4 +1,4 @@
-import type { BillingSummary, EventType, Plan, Prices, Purchase, PurchaseItem } from '../lib/types'
+import type { BillingSummary, EventType, Plan, Prices, Purchase, PurchaseItem, StoragePlan, StoragePlans } from '../lib/types'
 
 export const PLAN_LABEL: Record<Plan, string> = {
   PER_EVENT: 'Per event',
@@ -8,7 +8,35 @@ export const PLAN_LABEL: Record<Plan, string> = {
   QUICK_4: 'Quick pack · 4 events/month',
   MONTHLY: 'Monthly package (older)',
   UNLIMITED: 'Unlimited',
+  STARTER: 'Starter · 200 GB',
+  PRO: 'Pro · 500 GB',
+  STUDIO: 'Studio · 1 TB',
 }
+
+/** The monthly storage plans sold now, smallest first. */
+export const STORAGE_PLANS: StoragePlan[] = ['STARTER', 'PRO', 'STUDIO']
+
+export const STORAGE_PLAN_NAME: Record<StoragePlan, string> = { STARTER: 'Starter', PRO: 'Pro', STUDIO: 'Studio' }
+
+export const isStoragePlan = (p: Plan): p is StoragePlan => (STORAGE_PLANS as Plan[]).includes(p)
+
+/** Shown until the server sends its own (older servers). */
+export const STORAGE_PLANS_DEFAULT: StoragePlans = { starterPrice: 999, proPrice: 1999, studioPrice: 3499, starterGb: 200, proGb: 500, studioGb: 1000 }
+
+export function storagePlanPrice(plan: StoragePlan, plans: StoragePlans): number {
+  return plan === 'STARTER' ? plans.starterPrice : plan === 'PRO' ? plans.proPrice : plans.studioPrice
+}
+
+export function storagePlanGb(plan: StoragePlan, plans: StoragePlans): number {
+  return plan === 'STARTER' ? plans.starterGb : plan === 'PRO' ? plans.proGb : plans.studioGb
+}
+
+/** "200 GB", "1 TB". */
+export const sizeLabel = (gb: number) => (gb >= 1000 && gb % 1000 === 0 ? `${gb / 1000} TB` : `${gb.toLocaleString('en-IN')} GB`)
+
+/** What `months` months cost before any credit: a full year is charged as 10 months. */
+export const storagePlanAmount = (plan: StoragePlan, plans: StoragePlans, months: number) =>
+  storagePlanPrice(plan, plans) * (months === 12 ? 10 : months)
 
 export const PACKS: Plan[] = ['MAIN_2', 'MAIN_4', 'QUICK_2', 'QUICK_4']
 
@@ -140,4 +168,10 @@ export function eventCovered(b: BillingSummary, type: EventType): boolean {
   const packCovers = b.packActive && (b.plan === 'MONTHLY' || b.plan.startsWith('MAIN') || (type === 'QUICK' && b.plan.startsWith('QUICK')))
   if (packCovers && (b.carryOver > 0 || b.usedThisMonth < b.monthlyQuota)) return true
   return (type === 'QUICK' && b.quickCredits > 0) || b.mainCredits > 0
+}
+
+/** upi://pay link: any UPI app (GPay, PhonePe, Paytm…) opens it with payee and amount filled in. */
+export function upiLink(upiId: string, payee: string | null, amount: number, note: string) {
+  const q = new URLSearchParams({ pa: upiId, pn: payee || 'McreatiK', am: String(amount), cu: 'INR', tn: `McreatiK ${note}`.slice(0, 80) })
+  return `upi://pay?${q}`
 }

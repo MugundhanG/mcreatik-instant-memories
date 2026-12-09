@@ -50,7 +50,8 @@ public record GalleryProperties(
      */
     public record FaceSearch(boolean enabled, boolean workerEnabled, String region, String accessKeyId,
                              String secretAccessKey, String collectionPrefix, float matchThreshold, int visitorPerHour, int ipPerHour,
-                             int eventDailyCap, int maxAttempts, int maxFacesPerPhoto, int maxMatches) {
+                             int eventDailyCap, int maxAttempts, int maxFacesPerPhoto, int maxMatches,
+                             boolean presenceCheck, float presenceWhole, float presenceQuarter) {
         public boolean hasKeys() {
             return accessKeyId != null && !accessKeyId.isBlank() && secretAccessKey != null && !secretAccessKey.isBlank();
         }

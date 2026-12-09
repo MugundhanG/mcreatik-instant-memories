@@ -8,7 +8,7 @@ GitHub Actions tests every change and builds the backend image. The owner deploy
 flowchart TB
   R[(GitHub: main branch)] --> CI[CI: backend, uploader and web tests]
   R --> IMG[Backend image build<br/>amd64 + arm64]
-  R -->|Cloudflare Workers Builds| WEB[live.mcreatik.com]
+  R -->|Cloudflare Workers Builds| WEB[im.mcreatik.com]
   IMG --> GHCR[(GHCR: :latest and :sha-…)]
   GHCR -->|deploy.sh on the VM| C
   subgraph VM[Oracle VM]
@@ -37,7 +37,7 @@ Two complete, separate environments run the same code. Beta is where every chang
 | | Production | Beta |
 | --- | --- | --- |
 | Git branch | `main` | `beta` |
-| Web (Cloudflare Worker) | `mcreatik-instant-memories` at `live.mcreatik.com` | `mcreatik-instant-memories-beta` at `beta.live.mcreatik.com` |
+| Web (Cloudflare Worker) | `mcreatik-instant-memories` at `im.mcreatik.com` | `mcreatik-instant-memories-beta` at `beta.live.mcreatik.com` |
 | API | `https://im-api.mcreatik.com` | `https://api.beta.mcreatik.com` |
 | Media | `https://im-media.mcreatik.com` | the beta bucket's `r2.dev` public URL |
 | Backend image | `ghcr.io/mugundhang/mcreatik-instant-memories-backend:latest` | same image name, tag `:beta` |
@@ -90,7 +90,7 @@ A fresh VM is prepared once with `deploy/oracle/setup-vm.sh` (Docker, Caddy, swa
 
 ### Which server the uploader uses
 
-The connection code an admin copies from an event is `MCK1.` plus a base64 JSON of `{server, token}`, where `server` is that environment's `API_PUBLIC_BASE_URL`. The uploader needs no setting: a code made on `beta.live.mcreatik.com` points at `api.beta.mcreatik.com`, a code made on `live.mcreatik.com` points at `im-api.mcreatik.com`. Never paste a beta code into a real event's uploader.
+The connection code an admin copies from an event is `MCK1.` plus a base64 JSON of `{server, token}`, where `server` is that environment's `API_PUBLIC_BASE_URL`. The uploader needs no setting: a code made on `beta.live.mcreatik.com` points at `api.beta.mcreatik.com`, a code made on `im.mcreatik.com` points at `im-api.mcreatik.com`. Never paste a beta code into a real event's uploader.
 
 ### Beta email
 
@@ -100,7 +100,7 @@ Beta sends through the same Gmail SMTP unless `MAIL_HOST` is left empty. Every s
 
 - `api.beta.mcreatik.com` is a **DNS-only** (grey cloud) A record to VM #2. Caddy gets its own Let's Encrypt certificate there, exactly like `im-api` in production. Ports 80 and 443 must be open in the VM firewall and in the Oracle VCN security list, or the certificate request fails.
 - `beta.live.mcreatik.com` is added as a custom domain on the beta Worker; Cloudflare issues that certificate itself.
-- If Cloudflare refuses the nested name `beta.live.mcreatik.com` (a second-level subdomain can need a certificate the plan does not cover), fall back to `beta-live.mcreatik.com`, which is a first-level name. Then change `PUBLIC_GALLERY_BASE_URL` and `CORS_ALLOWED_ORIGINS` in the beta `gallery.env` to the new name and redeploy beta.
+- If Cloudflare refuses the nested name `beta.live.mcreatik.com` (a second-level subdomain can need a certificate the plan does not cover), fall back to `beta-im.mcreatik.com`, which is a first-level name. Then change `PUBLIC_GALLERY_BASE_URL` and `CORS_ALLOWED_ORIGINS` in the beta `gallery.env` to the new name and redeploy beta.
 
 ## Continuous integration
 
@@ -208,7 +208,7 @@ A warning that the `public` schema already exists is expected. Then point `DATAB
 
 1. Sign up at **uptimerobot.com** (free plan: checks every 5 minutes) and install its phone app for push alerts.
 2. **Add New Monitor → Keyword:** URL `https://im-api.mcreatik.com/actuator/health`, keyword `UP`, alert when the keyword is **not** found.
-3. **Add New Monitor → HTTP(s):** `https://live.mcreatik.com`.
+3. **Add New Monitor → HTTP(s):** `https://im.mcreatik.com`.
 4. **Add New Monitor → HTTP(s):** a real gallery link, for example a demo event.
 5. Alert contacts: your email and the mobile app. Test one alert.
 
@@ -237,7 +237,20 @@ Updates need SSH. Keep two ways in:
 - build variable `VITE_API_BASE_URL=https://im-api.mcreatik.com` (optional `VITE_MEDIA_BASE_URL`, default `https://im-media.mcreatik.com`)
 - beta: `env.beta` names the Worker `mcreatik-instant-memories-beta` (`npx wrangler deploy --env beta`)
 
-`not_found_handling: single-page-application` serves `index.html` for every route. Cloudflare Workers Builds deploys automatically on every push to the **production branch**, set in the dashboard (Worker, Settings, Build). It must be `main`. Pushes to any other branch are preview builds and never reach `live.mcreatik.com`. In November 2026 it pointed at an old working branch, and merges to `main` silently stayed off the site. To redeploy without a push, call the Worker's `main` deploy hook (Settings, Build, Deploy Hooks; the URL is a secret): `curl -X POST "<hook URL>"`. After a merge, check that `/pricing` shows the expected "Last updated" date. Security headers come from `web/scripts/headers.template`: `npm run build` runs `scripts/gen-headers.mjs`, which writes `dist/_headers` with the API and media origins of that build, so each environment's CSP allows only its own servers.
+`web/worker/index.js` runs first (it redirects the old address, see below), then `not_found_handling: single-page-application` serves `index.html` for every route. Cloudflare Workers Builds deploys automatically on every push to the **production branch**, set in the dashboard (Worker, Settings, Build). It must be `main`. Pushes to any other branch are preview builds and never reach `im.mcreatik.com`. In November 2026 it pointed at an old working branch, and merges to `main` silently stayed off the site. To redeploy without a push, call the Worker's `main` deploy hook (Settings, Build, Deploy Hooks; the URL is a secret): `curl -X POST "<hook URL>"`. After a merge, check that `/pricing` shows the expected "Last updated" date. Security headers come from `web/scripts/headers.template`: `npm run build` runs `scripts/gen-headers.mjs`, which writes `dist/_headers` with the API and media origins of that build, so each environment's CSP allows only its own servers.
+
+### Address: im.mcreatik.com (moved from live.mcreatik.com)
+
+The web app lives at **im.mcreatik.com**. QR cards and links shared before December 2026 point to **live.mcreatik.com**, so that address must stay attached to the production Worker for good: `web/worker/index.js` answers it with a permanent (301) redirect to the same page on im.mcreatik.com, path and query kept. Never remove the old custom domain.
+
+One-time steps for the move:
+
+1. Cloudflare → Workers → `mcreatik-instant-memories` → Settings → Domains: add `im.mcreatik.com` as a custom domain. Keep `live.mcreatik.com`.
+2. In `~/mcreatik-gallery/gallery.env` on the production VM: `PUBLIC_GALLERY_BASE_URL=https://im.mcreatik.com` and `CORS_ALLOWED_ORIGINS=https://im.mcreatik.com,https://live.mcreatik.com`, then redeploy the backend. New QR codes, emails and links then use im.mcreatik.com.
+3. Open an old gallery link (`https://live.mcreatik.com/e/...`) and check it lands on the same gallery at im.mcreatik.com.
+4. UptimeRobot: point the website monitor at `https://im.mcreatik.com`.
+
+Studios and couples signed in on the old address sign in once more on the new one (logins are kept per address).
 
 ## Configuration
 
@@ -249,7 +262,7 @@ Values live only in `~/mcreatik-gallery/gallery.env` on the VM; the names are in
 | URLs and CORS | `PUBLIC_GALLERY_BASE_URL`, `API_PUBLIC_BASE_URL`, `CORS_ALLOWED_ORIGINS` |
 | Auth | `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
 | Storage | `STORAGE_TYPE`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ORIGINALS_BUCKET`, `R2_MEDIA_BUCKET`, `R2_MEDIA_PUBLIC_BASE_URL` |
-| Face search (all optional, off by default) | `FACE_SEARCH_ENABLED`, `AWS_REKOGNITION_REGION`, `AWS_REKOGNITION_ACCESS_KEY_ID`, `AWS_REKOGNITION_SECRET_ACCESS_KEY`, `FACE_COLLECTION_PREFIX` (`mck-prod`, beta `mck-beta`), `FACE_MATCH_THRESHOLD` (90), `FACE_SEARCH_VISITOR_PER_HOUR` (10, per guest browser), `FACE_SEARCH_IP_PER_HOUR` (300, per IP ceiling), `FACE_SEARCH_EVENT_DAILY_CAP` (3000) |
+| Face search (all optional, off by default) | `FACE_SEARCH_ENABLED`, `AWS_REKOGNITION_REGION`, `AWS_REKOGNITION_ACCESS_KEY_ID`, `AWS_REKOGNITION_SECRET_ACCESS_KEY`, `FACE_COLLECTION_PREFIX` (`mck-prod`, beta `mck-beta`), `FACE_MATCH_THRESHOLD` (90), `FACE_SEARCH_VISITOR_PER_HOUR` (10, per guest browser), `FACE_SEARCH_IP_PER_HOUR` (300, per IP ceiling), `FACE_SEARCH_EVENT_DAILY_CAP` (3000), `FACE_PRESENCE_CHECK` (true: photos with no face are not sent to AWS), `FACE_PRESENCE_WHOLE` (0.5) and `FACE_PRESENCE_QUARTER` (0.7), the face check's thresholds; lower sends more photos |
 | Processing and retention | `PROCESSING_WORKERS`, `RETENTION_DEFAULT_DAYS` |
 | Mail | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_SUBJECT_PREFIX` (empty in production, `[BETA] ` on beta) |
 | Web build | `VITE_API_BASE_URL`, `VITE_MEDIA_BASE_URL`, `VITE_ENV_LABEL` (public, set in Cloudflare; the last two only on beta) |

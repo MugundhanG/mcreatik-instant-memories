@@ -139,7 +139,12 @@ export function FaceSearchCard({ event, billing, superAdmin, onChanged }: {
         ))}
       </ul>
 
-      {canBuy && (
+      {canBuy && event.freeTrial && (
+        <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-sm text-muted" data-testid="face-trial">
+          Find my photos is not part of the free event. Choose a monthly plan on the Events page, then add it here for {rupees(price)}.
+        </p>
+      )}
+      {canBuy && !event.freeTrial && (
         <div className="mt-3 space-y-3">
           {notCoveringWhy && <p className="text-sm text-muted" data-testid="face-pack-not-covering">{notCoveringWhy}</p>}
           <div>

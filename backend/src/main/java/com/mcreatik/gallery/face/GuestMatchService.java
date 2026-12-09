@@ -56,7 +56,7 @@ public class GuestMatchService {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS (SELECT 1 FROM guest_matches m JOIN photos p ON p.event_id = m.event_id
                     WHERE m.id = ? AND p.gallery = 'GUEST' AND p.status = 'READY' AND NOT p.hidden
-                      AND p.face_indexed_at IS NOT NULL AND p.face_indexed_at > m.checked_at)""", Boolean.class, matchId));
+                      AND NOT p.face_skipped AND p.face_indexed_at IS NOT NULL AND p.face_indexed_at > m.checked_at)""", Boolean.class, matchId));
     }
 
     public void update(UUID matchId, List<String> seeds, List<String> faceIds, Instant checkedAt) {

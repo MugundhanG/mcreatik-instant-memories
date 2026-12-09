@@ -17,7 +17,7 @@ For photography studios in India who want their work seen and booked at the even
 5. **Measurable enquiries.** Guest views, downloads, Likes, "Contacted you" taps, most-loved photos and HD photo requests that arrive as leads with a WhatsApp or email link.
 
 ## Pricing summary
-Verified in `sop-studio.md` section 3, `qa-studios-buying.md` and `web/src/shared/policies/PricingPage.tsx`. Always send people to live.mcreatik.com/pricing for current prices.
+Verified in `sop-studio.md` section 3, `qa-studios-buying.md` and `web/src/shared/policies/PricingPage.tsx`. Always send people to im.mcreatik.com/pricing for current prices.
 
 | Item | Price |
 | --- | --- |

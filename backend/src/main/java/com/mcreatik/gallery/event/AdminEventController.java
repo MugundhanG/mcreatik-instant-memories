@@ -73,6 +73,20 @@ public class AdminEventController {
         events.delete(CurrentAdmin.id(auth), eventId);
     }
 
+    /** {@code confirmName}: the event's name typed again, so photos are never deleted by a slip of the finger. */
+    public record DeletePhotosRequest(String confirmName) {
+    }
+
+    /**
+     * The studio deletes all photos of an event to free storage (storage plans are reusable). The event record, its
+     * payments and its stats stay; guests and the couple see that the gallery has closed. This cannot be undone.
+     */
+    @PostMapping("/{eventId}/delete-photos")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePhotos(Authentication auth, @PathVariable UUID eventId, @RequestBody DeletePhotosRequest request) {
+        events.deletePhotosByStudio(CurrentAdmin.id(auth), eventId, request == null ? null : request.confirmName());
+    }
+
     @GetMapping("/{eventId}/stats")
     public EventDtos.EventStats stats(Authentication auth, @PathVariable UUID eventId) {
         return events.stats(CurrentAdmin.id(auth), eventId);

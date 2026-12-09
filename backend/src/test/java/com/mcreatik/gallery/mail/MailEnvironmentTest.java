@@ -25,9 +25,9 @@ class MailEnvironmentTest {
 
     @Test
     void logoUrlIsUnchangedForProduction() {
-        assertThat(MailSignature.logoUrl("https://live.mcreatik.com")).isEqualTo("https://live.mcreatik.com/email/mk-logo.png");
-        assertThat(MailSignature.logoUrl("https://live.mcreatik.com/")).isEqualTo(MailSignature.LOGO_URL);
-        assertThat(MailSignature.LOGO_URL).isEqualTo("https://live.mcreatik.com/email/mk-logo.png");
+        assertThat(MailSignature.logoUrl("https://im.mcreatik.com")).isEqualTo("https://im.mcreatik.com/email/mk-logo.png");
+        assertThat(MailSignature.logoUrl("https://im.mcreatik.com/")).isEqualTo(MailSignature.LOGO_URL);
+        assertThat(MailSignature.LOGO_URL).isEqualTo("https://im.mcreatik.com/email/mk-logo.png");
     }
 
     @Test
@@ -45,7 +45,7 @@ class MailEnvironmentTest {
 
     @Test
     void htmlUsesTheGivenLogo() {
-        assertThat(MailSignature.html("Hi")).contains("src=\"https://live.mcreatik.com/email/mk-logo.png\"");
+        assertThat(MailSignature.html("Hi")).contains("src=\"https://im.mcreatik.com/email/mk-logo.png\"");
         assertThat(MailSignature.html("Hi", MailSignature.logoUrl("https://beta.live.mcreatik.com")))
                 .contains("src=\"https://beta.live.mcreatik.com/email/mk-logo.png\"");
     }

@@ -8,7 +8,7 @@ Photo files never pass through the backend server. Uploads go straight to Cloudf
 flowchart TB
   CAM[Camera] -->|FTP over venue Wi-Fi| UP[Uploader app<br/>laptop at the venue]
   PH[Phones and browsers<br/>guests, studios, couples]
-  PH -->|loads the app| WEB[Web app<br/>live.mcreatik.com<br/>Cloudflare Workers]
+  PH -->|loads the app| WEB[Web app<br/>im.mcreatik.com<br/>Cloudflare Workers]
   PH -->|JSON and live photos| API[Backend API<br/>im-api.mcreatik.com<br/>Docker on Oracle VM]
   PH -->|gallery photos via im-media| R2[(Cloudflare R2<br/>originals: private<br/>gallery copies: public CDN)]
   UP -->|API calls| API

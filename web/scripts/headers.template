@@ -1,4 +1,4 @@
-# Security headers for live.mcreatik.com (Cloudflare Workers static assets reads this file; vercel.json is not used).
+# Security headers for im.mcreatik.com (Cloudflare Workers static assets reads this file; vercel.json is not used).
 # CSP: the app loads only its own scripts/fonts; photos and logos come from im-media, data from im-api, and
 # "Upload original photos" sends files straight to R2 storage. camera=(self): Find my photos takes the selfie in the page.
 /*

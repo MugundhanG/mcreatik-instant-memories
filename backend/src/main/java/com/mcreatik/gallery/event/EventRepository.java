@@ -51,4 +51,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     @Query(value = "UPDATE events SET status = 'LIVE', updated_at = now() WHERE id = ?1 AND status = 'UPCOMING'",
             nativeQuery = true)
     int promoteToLive(UUID id);
+
+    @Query(value = "SELECT photos_deleted_at IS NOT NULL FROM events WHERE id = ?1", nativeQuery = true)
+    boolean photosDeleted(java.util.UUID eventId);
 }

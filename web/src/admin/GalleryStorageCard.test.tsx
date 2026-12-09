@@ -115,7 +115,11 @@ describe('Buying storage, client galleries and 6 more months', () => {
     const user = userEvent.setup()
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 'p' }), { status: 201, headers: { 'Content-Type': 'application/json' } }))
     vi.stubGlobal('fetch', fetchMock)
-    render(<GalleryStorageCard event={event()} billing={billing} bytes={2 * GB} onChanged={vi.fn()} />)
+    // 6 months left, counted from the real today (this test's clicks run on the real clock).
+    const now = new Date()
+    const until = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate() - 5)
+    const activeUntil = `${until.getFullYear()}-${String(until.getMonth() + 1).padStart(2, '0')}-${String(until.getDate()).padStart(2, '0')}`
+    render(<GalleryStorageCard event={event({ activeUntil })} billing={billing} bytes={2 * GB} onChanged={vi.fn()} />)
     expect(screen.queryByRole('button', { name: 'Add storage' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Change storage & months' }))
     expect(screen.getByRole('dialog', { name: 'Change storage & months' })).toBeInTheDocument()

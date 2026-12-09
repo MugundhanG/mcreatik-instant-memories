@@ -397,8 +397,8 @@ async function handle(method: string, url: URL, body: unknown): Promise<Response
   }
   if (path === '/api/admin/face-usage' && method === 'GET') {
     // A few days of made-up usage, so the demo shows the page.
-    const days = Array.from({ length: 14 }, (_, i) => ({ day: `2026-11-${String(i + 1).padStart(2, '0')}`, photosScanned: 80 + ((i * 37) % 160), facesIndexed: 120 + ((i * 53) % 240), searches: 5 + ((i * 11) % 40) }))
-    return json({ from: '2026-11-01', to: '2026-11-25', days, events: events.slice(0, 3).map((e, i) => ({ eventId: e.id, eventName: e.name, studioName: 'Lens & Light Studio', eventType: i === 1 ? 'QUICK' : 'MAIN', eventDate: e.eventDate, paid: i !== 2, photosScanned: e.photos.length + 300 * (i + 1), facesIndexed: 900 * (i + 1), searches: 40 * (i + 1), firstDay: '2026-11-02', lastDay: '2026-11-14' })) })
+    const days = Array.from({ length: 14 }, (_, i) => ({ day: `2026-11-${String(i + 1).padStart(2, '0')}`, photosScanned: 80 + ((i * 37) % 160), facesIndexed: 120 + ((i * 53) % 240), searches: 5 + ((i * 11) % 40), photosSkipped: 30 + ((i * 17) % 60) }))
+    return json({ from: '2026-11-01', to: '2026-11-25', days, events: events.slice(0, 3).map((e, i) => ({ eventId: e.id, eventName: e.name, studioName: 'Lens & Light Studio', eventType: i === 1 ? 'QUICK' : 'MAIN', eventDate: e.eventDate, paid: i !== 2, photosScanned: e.photos.length + 300 * (i + 1), facesIndexed: 900 * (i + 1), searches: 40 * (i + 1), photosSkipped: 120 * (i + 1), firstDay: '2026-11-02', lastDay: '2026-11-14' })) })
   }
   if (path === '/api/admin/billing/payments' && method === 'GET') {
     return json([{ id: 'pay-1', studioId: 'demo-studio-1', studioName: 'Lens & Light Studio', events: 1, unitPrice: 2999, amount: 2999, utr: '412345678901', status: 'PENDING', note: null, createdAt: '2026-11-11T09:30:00Z', reviewedAt: null, method: 'UPI_QR', item: 'MAIN_EVENT', eventId: null, eventName: null, plan: null }])

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { adminApi, ApiError } from '../lib/api'
 import mkLogo from '../assets/mk-logo.webp'
 import { ForgotPassword } from '../shared/ForgotPassword'
@@ -85,7 +85,10 @@ export default function LoginPage() {
         <button type="button" onClick={() => setForgot(true)} className="w-full text-center text-sm text-muted underline underline-offset-2 hover:text-ink">
           Forgot password?
         </button>
-        <PolicyLinks className="border-t border-line pt-4" />
+        <p className="border-t border-line pt-4 text-center text-sm text-muted">
+          New to McreatiK? <Link to="/admin/signup" className="font-medium text-ink underline underline-offset-2">Create a studio account</Link>
+        </p>
+        <PolicyLinks />
       </form>
     </main>
   )
