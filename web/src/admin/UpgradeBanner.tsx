@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { adminApi } from '../lib/api'
 import type { BillingSummary, EventDetail } from '../lib/types'
 import { BuyEventsDialog } from './BuyEventsDialog'
-import { rupees } from './plans'
+import { isPack, rupees } from './plans'
 
 /**
  * A Quick event that has grown past the guest limit (unique people on the gallery) is offered the upgrade to Main.
@@ -21,7 +21,8 @@ export function UpgradeBanner({ event, onUpgraded }: { event: EventDetail; onUpg
     adminApi.analytics(event.id).then((a) => setPeople(a.totals.people)).catch(() => {})
   }, [quick, event.id])
 
-  if (!quick || !billing || billing.free) return null
+  // Only for studios still on an older Quick pack: on a monthly plan an event's size costs nothing extra.
+  if (!quick || !billing || billing.free || !isPack(billing.plan)) return null
   const limit = billing.prices.upgradeGuests
   const over = people !== null && people >= limit
 

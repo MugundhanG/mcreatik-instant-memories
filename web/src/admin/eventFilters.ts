@@ -1,9 +1,12 @@
-import type { EventStatus, EventSummary, EventType } from '../lib/types'
+import type { EventStatus, EventSummary } from '../lib/types'
 
 export type SortKey = 'newest' | 'oldest' | 'name'
 
+/** LIVE: a live event with a guest gallery (older Main and Quick events too). CLIENT: a couple's gallery only. */
+export type EventKind = 'LIVE' | 'CLIENT'
+
 export interface EventFilter {
-  type: EventType | ''
+  type: EventKind | ''
   status: EventStatus | ''
   studio: string
   year: string
@@ -23,6 +26,8 @@ export function filterFromParams(p: URLSearchParams): EventFilter {
     const v = p.get(k)
     if (v) (f as Record<string, string>)[k] = v
   }
+  // Links saved before Main and Quick were merged into "Live event".
+  if ((f.type as string) === 'MAIN' || (f.type as string) === 'QUICK') f.type = 'LIVE'
   return f
 }
 
@@ -39,7 +44,7 @@ export const isFiltered = (f: EventFilter) => KEYS.some((k) => k !== 'sort' && f
 export function applyFilter(events: EventSummary[], f: EventFilter): EventSummary[] {
   const out = events.filter((e) => {
     const d = e.eventDate
-    if (f.type && (e.eventType ?? 'MAIN') !== f.type) return false
+    if (f.type && (e.eventType === 'CLIENT' ? 'CLIENT' : 'LIVE') !== f.type) return false
     if (f.status && e.status !== f.status) return false
     if (f.studio && e.ownerId !== f.studio) return false
     if (f.year && d.slice(0, 4) !== f.year) return false

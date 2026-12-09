@@ -12,7 +12,7 @@ import { Button, Card, ErrorText, Field, inputClass } from './ui'
 /** How this event will be paid for: the pack, a bought event, or a price to pay. */
 function coverage(b: BillingSummary, type: EventType): string {
   if (b.free) return 'Included in your plan.'
-  if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with a plan.'
+  if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with the Pro and Studio plans.'
   if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
   if (!isPack(b.plan) && (b.trialEvents ?? 0) <= 0 && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
   if (type === 'CLIENT') {
@@ -154,8 +154,11 @@ export default function NewEventPage() {
           )}
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Event type</legend>
-            <div role="radiogroup" aria-label="Event type" className="grid gap-2 sm:grid-cols-3">
-              {([
+            <div role="radiogroup" aria-label="Event type" className={`grid gap-2 ${legacy ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+              {(!legacy ? ([
+                ['MAIN', 'Live event', 'Weddings, receptions, birthdays, functions and corporate events: a live QR gallery for guests, and the couple’s gallery.', undefined],
+                ['CLIENT', 'Couple’s gallery only', 'No live event: a private gallery for the couple to pick album photos and download. You add the photos.', undefined],
+              ] as const) : [
                 ['MAIN', 'Main event', 'Weddings, receptions, big birthdays, big functions and corporate events.', billing?.unitPrice],
                 ['QUICK', 'Quick event', `Engagements, small birthdays, baby showers: up to about ${billing?.prices.upgradeGuests ?? 200} guests. Upgrade to Main later if it grows.`, billing?.quickUnitPrice],
                 ['CLIENT', 'Client gallery only', 'No live event: a private gallery for the couple to pick album photos and download. You add the photos and storage.', billing?.prices.clientSetup],

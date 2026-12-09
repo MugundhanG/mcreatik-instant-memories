@@ -36,14 +36,15 @@ describe('Studio plan row (super admin)', () => {
     expect(screen.getByText('Not saved yet')).toBeInTheDocument()
     expect(bodies).toEqual([]) // nothing sent yet
 
-    // Picking another package fills in its events per month (a new pack starts with its whole month).
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Plan' }), 'QUICK_2')
-    expect(screen.getByTestId('pack-events-s1')).toHaveTextContent('2 events a month · 0 used')
-    expect(screen.getByTestId('available-s1')).toHaveTextContent('Available: 6 events (2 left in pack this month)')
+    // Only the monthly plans are offered now (and the older pack the studio is still on).
+    const options = Array.from(screen.getByRole('combobox', { name: 'Plan' }).querySelectorAll('option')).map((o) => o.getAttribute('value'))
+    expect(options).toEqual(['STARTER', 'PRO', 'STUDIO', 'UNLIMITED', 'MAIN_4'])
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Plan' }), 'PRO')
+    expect(screen.queryByTestId('available-s1')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1))
-    expect(bodies).toEqual([{ plan: 'QUICK_2', addCredits: 2, addClientCredits: -1 }])
+    expect(bodies).toEqual([{ plan: 'PRO', addCredits: 2, addClientCredits: -1 }])
   })
 
   it('Cancel puts everything back', async () => {

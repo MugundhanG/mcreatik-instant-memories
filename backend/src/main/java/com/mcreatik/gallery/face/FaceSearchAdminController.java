@@ -32,7 +32,8 @@ public class FaceSearchAdminController {
     /** {@code problem}: why the engine refuses (account setup), shown to McreatiK; studios get a plain sentence. */
     /** {@code packCovered}: not paid yet, but the studio's pack face search covers it: switching it on uses one. */
     public record FaceSearchState(boolean enabled, boolean available, long indexed, long total, int mainPrice, int quickPrice,
-                                  boolean paid, boolean privateGallery, String problem, boolean packCovered) {
+                                  boolean paid, boolean privateGallery, String problem, boolean packCovered,
+                                  BillingService.FacePlan plan) {
     }
 
     /** Either or both: {@code enabled} (face search) and {@code privateGallery}. */
@@ -65,7 +66,26 @@ public class FaceSearchAdminController {
         boolean superAdmin = access.isSuperAdmin(CurrentAdmin.id(auth));
         if (request.enabled() != null && request.enabled() != event.isFaceSearchEnabled()) {
             if (request.enabled() && event.getEventType() == EventType.CLIENT) {
-                throw ApiException.badRequest("NOT_AVAILABLE", "Face search is for guest galleries (Main and Quick events)");
+                throw ApiException.badRequest("NOT_AVAILABLE", "Find my photos is for live events with a guest gallery");
+            }
+            if (!superAdmin && !event.isFaceSearchPaid() && request.enabled()) {
+                BillingService.FacePlan plan = billing.facePlan(event.getOwnerId());
+                if (plan.included() && !billing.trialLimits(eventId)) {
+                    if (!plan.planActive()) {
+                        throw new ApiException(HttpStatus.PAYMENT_REQUIRED, "PLAN_ENDED", "Your plan has ended. Renew it to switch on Find my photos.");
+                    }
+                    if (!plan.canAdd()) {
+                        throw ApiException.conflict("FACE_LIMIT", "Your plan's Find my photos is used on " + plan.usedThisMonth()
+                                + " events this month (the limit is " + plan.limit() + "). It renews on the 1st; contact McreatiK if you need more now.");
+                    }
+                    billing.useFacePlan(event.getOwnerId(), eventId);
+                    faces.enable(eventId);
+                    return finish(auth, request, eventId, superAdmin);
+                }
+                if (billing.facePlan(event.getOwnerId()).planActive() || billing.trialLimits(eventId)) {
+                    throw new ApiException(HttpStatus.PAYMENT_REQUIRED, "PLAN_UPGRADE",
+                            "Find my photos comes with the Pro and Studio plans. Move to Pro to use it.");
+                }
             }
             if (!superAdmin && !event.isFaceSearchPaid()) {
                 // Switching it on under the pack's face search uses one of this month's; the event then keeps it.
@@ -81,6 +101,11 @@ public class FaceSearchAdminController {
                 faces.disable(eventId);
             }
         }
+        return finish(auth, request, eventId, superAdmin);
+    }
+
+    private FaceSearchState finish(Authentication auth, SetRequest request, UUID eventId, boolean superAdmin) {
+        Event event = events.owned(CurrentAdmin.id(auth), eventId);
         if (request.privateGallery() != null) {
             boolean on = request.privateGallery();
             if (on && !(request.enabled() != null ? request.enabled() : event.isFaceSearchEnabled())) {
@@ -99,6 +124,7 @@ public class FaceSearchAdminController {
                 s.problem() == null || !s.enabled() ? null
                         : superAdmin ? s.problem() : "Face search is paused by a setup problem at McreatiK. We are on it; photos are scanned as soon as it is fixed.",
                 !event.isFaceSearchPaid() && event.getEventType() != EventType.CLIENT
-                        && billing.facePackCovers(event.getOwnerId(), event.getEventType()));
+                        && billing.facePackCovers(event.getOwnerId(), event.getEventType()),
+                billing.facePlan(event.getOwnerId()));
     }
 }

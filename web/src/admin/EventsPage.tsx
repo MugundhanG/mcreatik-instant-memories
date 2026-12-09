@@ -35,7 +35,7 @@ function FilterBar({ events, filter, onChange, superAdmin }: { events: EventSumm
         {labelled('Sort', <select className={select} value={filter.sort} onChange={(e) => set('sort', e.target.value as SortKey)}>
           <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A to Z</option></select>)}
         {labelled('Type', <select className={select} value={filter.type} onChange={(e) => set('type', e.target.value as EventFilter['type'])}>
-          <option value="">All types</option><option value="MAIN">Main</option><option value="QUICK">Quick</option><option value="CLIENT">Client gallery</option></select>)}
+          <option value="">All types</option><option value="LIVE">Live events</option><option value="CLIENT">Couple's galleries</option></select>)}
         {labelled('Status', <select className={select} value={filter.status} onChange={(e) => set('status', e.target.value as EventFilter['status'])}>
           <option value="">All statuses</option>{['DRAFT', 'UPCOMING', 'LIVE', 'COMPLETED', 'ARCHIVED'].map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}</select>)}
         {superAdmin && labelled('Studio', <select className={select} value={filter.studio} onChange={(e) => set('studio', e.target.value)}>
@@ -209,8 +209,7 @@ export default function EventsPage() {
               </div>
               <p className="mt-1 text-sm text-muted">
                 {formatEventDate(e.eventDate)}
-                {e.eventType === 'QUICK' && <span className="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">Quick</span>}
-                {e.eventType === 'CLIENT' && <span className="ml-2 rounded-full bg-[#f6ecd9] px-2 py-0.5 text-[11px] font-medium text-[#7a4f17]">Client gallery</span>}
+                {e.eventType === 'CLIENT' && <span className="ml-2 rounded-full bg-[#f6ecd9] px-2 py-0.5 text-[11px] font-medium text-[#7a4f17]">Couple's gallery</span>}
               </p>
               {superAdmin && e.ownerName && <p className="mt-1 text-xs font-medium text-[#8a5a1c]">{e.ownerName}</p>}
               <p className="mt-4 text-sm">

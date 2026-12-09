@@ -438,6 +438,9 @@ export interface StoragePlans {
   starterGb: number
   proGb: number
   studioGb: number
+  /** Events a month that may switch on Find my photos with Pro / Studio (0 = no limit). Starter has none. */
+  proFaceEvents?: number
+  studioFaceEvents?: number
 }
 
 /** The logged-in studio's storage plan right now. */
@@ -551,6 +554,8 @@ export interface FaceSearchStatus {
   privateGallery?: boolean
   /** Why scanning and searching are paused (an AWS setup refusal); the exact reason for McreatiK, a plain note for studios. */
   problem?: string | null
+  /** Find my photos with the studio's monthly plan: Pro and Studio include it (limit events a month, 0 = no limit). */
+  plan?: { included: boolean; planActive: boolean; usedThisMonth: number; limit: number }
 }
 
 export interface EventPayment {

@@ -82,7 +82,7 @@ Payments arrive in **Pricing & payments → Payments to check** with the amount 
 
 Open a studio on the **Studios** page to see its events, photos and storage.
 
-- **Plan:** Starter, Pro or Studio (the monthly storage plans sold now) or Unlimited. Older studios may still show Per event or a monthly pack until they move.
+- **Plan:** Starter, Pro, Studio or Unlimited. A studio still on an older package (per event or a pack) shows it in the list until you move it; once moved, the old package is no longer offered.
 - **Paid until:** moving a studio onto a plan counts as its first month paid. If they paid outside the app, set the date by hand. A plan whose date has passed shows **ended**: uploads and new events stop, galleries go offline 15 days after, and photos are deleted 30 days after (the studio gets an email at each step).
 - **Extra GB:** beside a storage plan, add GB to that studio's plan (for example a goodwill top-up). It is added to whichever plan they are on.
 - **Storage:** the studio sees its used storage of the plan on its Events page. It frees space by deleting a finished event's photos itself. Your own and Unlimited studios have no storage limits.
@@ -95,7 +95,9 @@ Open a studio on the **Studios** page to see its events, photos and storage.
 
 On the **Pricing & payments** page, **Monthly plans** sets each plan's price a month and storage (Starter ₹999 / 200 GB, Pro ₹1,999 / 500 GB, Studio ₹3,499 / 1 TB by default; a year is charged as 10 months). Studios and the public pricing page see the change at once.
 
-Under **Payments & prices**, set your **UPI ID**, the **name shown in the UPI app**, the **Find my photos** prices (Main and Quick), and the older prices still used by studios on a pack until they move: Main and Quick single events, the four monthly packs and each pack's extra-event price (a Main pack's covers Quick events too), the upgrade price, after how many guests a Quick event is offered the upgrade, the storage price per GB per month, the GB included with live events, the client gallery setup price and how many months a gallery stays open, Find my photos one by one (Main and Quick) and what Find my photos adds to each pack a month (Main 2 ₹500, Main 4 ₹1,000, Quick 2 ₹500, Quick 4 ₹1,000 by default; studios see the pack's total). Studios see the prices in Buy events, the new-event form and the public pricing page. Press **Save**.
+**Find my photos events a month** (same card): how many new events Pro and Studio may switch Find my photos on for each month (3 and 8 by default; 0 = no limit). It keeps AWS below the plan price: a large wedding costs about ₹550–760 in AWS, so Pro at ₹1,999 loses money past about 3 such events a month. Check **Face search usage** monthly and adjust.
+
+Under **Payment details**, set your **UPI ID** and the **name shown in the UPI app**. Press **Save**. The older per-event and pack prices are kept as they were for past events and are no longer shown or sold.
 
 ### 4.4 Face search usage (what AWS really costs)
 
@@ -104,7 +106,7 @@ The **Face search usage** page (McreatiK only) shows, per event, what Find my ph
 - **Skipped (no face):** before a photo goes to AWS, a small face check on our own server looks at it. Photos with no face (decor, rings, food, hands) are never sent, so AWS never bills them; the page shows how many were skipped and the money **saved by skipping**. The check leans towards sending: when it is unsure, the photo goes to AWS. Hidden photos are not sent either, until the studio shows them again.
 
 - It turns the counts into an **estimated cost** with AWS's list prices (Mumbai: US$0.00125 per photo or search, US$0.000012 per face a month, ₹90 per US$, 18% GST; change them on the page to match your bill).
-- **Averages per Main and per Quick event** sit next to what studios pay for face search (one by one, and a pack's share per event), with the difference, so you can see whether an event made or lost money.
+- **Averages per event** (older events are grouped by their Main or Quick size) show what face search really costs; compare them with the plans' price to set the Find my photos events a month.
 - Events a studio did not pay for (**Paid: no**) are your free trials.
 - The **AWS bill** (Billing and Cost Management in the AWS console) is the real figure; use this page to see which events and studios drove it.
 
@@ -238,5 +240,5 @@ Then: tell them when it is back, check their camera shows **Online** in the dash
 
 - **Studios → open the studio → Delete** removes a studio for good: its login, every event with its photos and galleries, its logo and its payment history. You type the studio's name to confirm. To only stop a studio logging in, use **Disable**.
 - **Studios cannot delete events** or change an event's name or date after creating it. They can delete photos. Only McreatiK can delete an event (**Settings → Delete event now**) or correct its name or date.
-- **Package and event counts:** change the package and the Main / Quick / Client counts, then press **Save changes**. Nothing changes for the studio until you save. Picking a pack shows its events per month.
+- **Plan:** change the studio's plan, paid-until date or extra GB, then press **Save changes**. Nothing changes for the studio until you save.
 - **Photos and event records:** the daily job deletes a gallery's photos 30 days after it closes. The event stays as a record (archived), with its payments and charges. Only McreatiK deletes events.

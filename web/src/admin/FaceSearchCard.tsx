@@ -3,7 +3,7 @@ import { adminApi, ApiError } from '../lib/api'
 import { formatCount } from '../lib/format'
 import type { BillingSummary, EventDetail, FaceSearchStatus } from '../lib/types'
 import { BuyEventsDialog } from './BuyEventsDialog'
-import { facePackAddOn, isPack, packPrice, packShortName, PACK_EVENTS, rupees } from './plans'
+import { facePackAddOn, isPack, isStoragePlan, packPrice, packShortName, PACK_EVENTS, rupees, STORAGE_PLAN_NAME } from './plans'
 import { Button, Card } from './ui'
 import { useConfirm } from './useConfirm'
 
@@ -48,8 +48,19 @@ export function FaceSearchCard({ event, billing, superAdmin, onChanged }: {
   const percent = status.total > 0 ? Math.min(100, Math.round((status.indexed / status.total) * 100)) : 0
   // packCovered: not paid for yet, but the pack's Find my photos covers it, so the studio may switch it on for free.
   const covered = !!status.packCovered && !status.paid
-  const mayToggle = superAdmin || !!status.paid || covered
-  const canBuy = !status.enabled && !mayToggle && status.available && !!billing && !billing.free
+  // Monthly plans: Pro and Studio include it (a number of new events a month); Starter and the free event don't.
+  const onPlan = !!billing && isStoragePlan(billing.plan)
+  const plan = status.plan
+  const planLeft = !!plan && plan.included && plan.planActive && !event.freeTrial && (plan.limit === 0 || plan.usedThisMonth < plan.limit)
+  const planCovers = !status.paid && planLeft
+  const mayToggle = superAdmin || !!status.paid || covered || planCovers
+  // Per-event purchase is only for studios still on an older package.
+  const canBuy = !onPlan && !event.freeTrial && !status.enabled && !mayToggle && status.available && !!billing && !billing.free
+  const planWhy = !onPlan && !event.freeTrial ? undefined
+    : event.freeTrial ? 'Not part of the free event. Find my photos comes with the Pro and Studio plans.'
+    : !plan?.included ? `Not in the ${billing && isStoragePlan(billing.plan) ? STORAGE_PLAN_NAME[billing.plan] : ''} plan. Move to Pro or Studio on the Events page to use it.`
+    : !plan.planActive ? 'Your plan has ended. Renew it on the Events page to switch this on.'
+    : `This month’s ${plan.limit} events with Find my photos are used. It renews on the 1st; contact McreatiK if you need it sooner.`
   const hasPack = !!billing && !billing.free && isPack(billing.plan) && billing.packActive
   // A paid-up pack without Find my photos: offer it by the month, with the total a studio thinks in.
   const canOfferPack = canBuy && hasPack && !billing.facePackActive
@@ -88,8 +99,10 @@ export function FaceSearchCard({ event, billing, superAdmin, onChanged }: {
       hint: 'Guests take a selfie in the live gallery and see only the photos they are in.',
       on: status.enabled,
       disabled: !mayToggle || !status.available,
-      why: !status.available ? (superAdmin ? 'Server feature flag is off.' : 'Coming soon.') : !mayToggle ? `Add it to this event first (${rupees(price)}).` : undefined,
-      note: covered && !status.enabled ? 'Included in your pack’s Find my photos. Turning it on uses one of this month’s pack events.' : undefined,
+      why: !status.available ? (superAdmin ? 'Server feature flag is off.' : 'Coming soon.') : !mayToggle ? planWhy ?? `Add it to this event first (${rupees(price)}).` : undefined,
+      note: planCovers && !status.enabled
+        ? `Included in your plan${plan && plan.limit > 0 ? `: ${plan.usedThisMonth} of ${plan.limit} events this month used. Turning it on uses one; the event keeps it` : ''}.`
+        : covered && !status.enabled ? 'Included in your pack’s Find my photos. Turning it on uses one of this month’s pack events.' : undefined,
     },
     {
       key: 'privateGallery',
@@ -139,12 +152,7 @@ export function FaceSearchCard({ event, billing, superAdmin, onChanged }: {
         ))}
       </ul>
 
-      {canBuy && event.freeTrial && (
-        <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-sm text-muted" data-testid="face-trial">
-          Find my photos is not part of the free event. Choose a monthly plan on the Events page, then add it here for {rupees(price)}.
-        </p>
-      )}
-      {canBuy && !event.freeTrial && (
+      {canBuy && (
         <div className="mt-3 space-y-3">
           {notCoveringWhy && <p className="text-sm text-muted" data-testid="face-pack-not-covering">{notCoveringWhy}</p>}
           <div>
