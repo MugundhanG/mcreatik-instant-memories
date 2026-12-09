@@ -13,10 +13,7 @@ describe('event filters', () => {
     expect(applyFilter(events, { ...EMPTY_FILTER, sort: 'oldest' }).map((e) => e.id)).toEqual(['c', 'a', 'b'])
     expect(applyFilter(events, { ...EMPTY_FILTER, sort: 'name' }).map((e) => e.id)).toEqual(['b', 'a', 'c'])
   })
-  it('filters by type, status, studio, year, month and a custom range', () => {
-    // Older Main and Quick events are both live events now.
-    expect(applyFilter(events, { ...EMPTY_FILTER, type: 'LIVE' }).map((e) => e.id)).toEqual(['b', 'c'])
-    expect(applyFilter(events, { ...EMPTY_FILTER, type: 'CLIENT' }).map((e) => e.id)).toEqual(['a'])
+  it('filters by status, studio, year, month and a custom range', () => {
     expect(applyFilter(events, { ...EMPTY_FILTER, status: 'COMPLETED' }).map((e) => e.id)).toEqual(['b'])
     expect(applyFilter(events, { ...EMPTY_FILTER, studio: 'o2' }).map((e) => e.id)).toEqual(['c'])
     expect(applyFilter(events, { ...EMPTY_FILTER, year: '2026' }).map((e) => e.id)).toEqual(['b', 'a'])
@@ -27,6 +24,7 @@ describe('event filters', () => {
     const f = { ...EMPTY_FILTER, year: '2026', sort: 'name' as const }
     expect(filterToParams(f).toString()).toBe('year=2026&sort=name')
     expect(filterFromParams(new URLSearchParams('year=2026&sort=name'))).toEqual(f)
-    expect(filterFromParams(new URLSearchParams('type=QUICK')).type).toBe('LIVE')
+    // Events have no type any more: an old saved type filter is ignored.
+    expect(filterFromParams(new URLSearchParams('type=QUICK'))).toEqual(EMPTY_FILTER)
   })
 })

@@ -13,7 +13,7 @@ import { Button, Card, ErrorText, Field, inputClass } from './ui'
 function coverage(b: BillingSummary, type: EventType): string {
   if (b.free) return 'Included in your plan.'
   if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with the Pro and Studio plans.'
-  if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
+  if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Each event has a live gallery for guests and a gallery for the couple; use either or both. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
   if (!isPack(b.plan) && (b.trialEvents ?? 0) <= 0 && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
   if (type === 'CLIENT') {
     return b.clientCredits > 0
@@ -152,13 +152,11 @@ export default function NewEventPage() {
               </select>
             </Field>
           )}
+          {legacy ? (
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Event type</legend>
-            <div role="radiogroup" aria-label="Event type" className={`grid gap-2 ${legacy ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-              {(!legacy ? ([
-                ['MAIN', 'Live event', 'Weddings, receptions, birthdays, functions and corporate events: a live QR gallery for guests, and the couple’s gallery.', undefined],
-                ['CLIENT', 'Couple’s gallery only', 'No live event: a private gallery for the couple to pick album photos and download. You add the photos.', undefined],
-              ] as const) : [
+            <div role="radiogroup" aria-label="Event type" className="grid gap-2 sm:grid-cols-3">
+              {([
                 ['MAIN', 'Main event', 'Weddings, receptions, big birthdays, big functions and corporate events.', billing?.unitPrice],
                 ['QUICK', 'Quick event', `Engagements, small birthdays, baby showers: up to about ${billing?.prices.upgradeGuests ?? 200} guests. Upgrade to Main later if it grows.`, billing?.quickUnitPrice],
                 ['CLIENT', 'Client gallery only', 'No live event: a private gallery for the couple to pick album photos and download. You add the photos and storage.', billing?.prices.clientSetup],
@@ -179,6 +177,11 @@ export default function NewEventPage() {
             </div>
             {billing && !ownerId && <p className="mt-2 text-xs text-muted" data-testid="coverage">{coverage(billing, eventType)}</p>}
           </fieldset>
+          ) : (
+            // Monthly plans: no event types. Every event has the guests' live gallery and the couple's gallery; the
+            // studio uses either or both, and can switch either off in Settings → Gallery access.
+            billing && !ownerId && <p className="rounded-lg bg-stone-50 px-3 py-2 text-sm text-muted" data-testid="coverage">{coverage(billing, eventType)}</p>
+          )}
           <Field label="Event name" hint="Shown to guests, e.g. “Arun & Priya Wedding”">
             <input className={inputClass} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>

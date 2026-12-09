@@ -49,15 +49,13 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
 ## 3. Create an event
 
 1. **Events** shows all your events and, at the top, your plan: storage used of the plan and the paid-until date (a new studio sees its free event instead).
-   - Use **Sort** and the filters (type: **Live events** or **Couple's galleries**; status, year, month, from and to date) to find an event fast.
+   - Use **Sort** and the filters (status, year, month, from and to date) to find an event fast.
 
 ![Events list with the plan bar](images/s-events.webp)
 
-2. Press **New event** and choose the **Event type**:
-   - **Live event:** weddings, receptions, birthdays, functions and corporate events. Guests scan a QR code for the live gallery, and the couple gets their own gallery.
-   - **Couple's gallery only:** no live guest gallery and no camera. You upload the edited photos from the dashboard and the couple gets a private gallery to view, select and download.
+2. Press **New event**. There are no event types: every event has both a **live gallery for guests** (QR code, photos from the cameras) and a **private gallery for the couple** (album selection and full-quality downloads). Use it the way the client needs: live gallery, couple's gallery, or both. To use only one, switch the other off in the event's **Settings → Gallery access**.
 
-   Every event is included in your plan; only the storage its photos use counts. Under the choice, the form confirms this (or tells you to choose or renew a plan).
+   Every event is included in your plan; only the storage its photos use counts. The form confirms this (or tells you to choose or renew a plan).
 3. Enter the **Event name** guests will see (for example "Rahul & Sneha Engagement"), the **Date** and the **Status** (Upcoming for future events).
 4. **Gallery address** is optional. Leave it empty and you get a hard-to-guess address.
 5. Press **Create event**. The gallery stays open as long as you keep your plan.
@@ -69,15 +67,15 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
 | | Free event | Starter | Pro | Studio |
 | --- | --- | --- | --- | --- |
 | **Price** | Free, once | ₹999 a month · ₹9,990 a year | ₹1,999 a month · ₹19,990 a year | ₹3,499 a month · ₹34,990 a year |
-| **Events** | 1 | Unlimited | Unlimited | Unlimited |
+| **Events** (each with a guest and a couple's gallery) | 1 | Unlimited | Unlimited | Unlimited |
 | **Storage** | 5 GB (about 400 photos), open 14 days | 200 GB (about 16,000 photos) | 500 GB (about 41,000 photos) | 1 TB (about 82,000 photos) |
 | **Find my photos** | No | No | Included (3 events a month) | Included (8 events a month) |
 
 - **The free event:** every new studio gets one to try McreatiK at a real event. Choose a plan at any time to keep that gallery open, add more photos and use Find my photos; nothing is lost.
-- **Unlimited events** on every plan, live events and couple's galleries alike. There is no price per event: you pay for storage.
+- **Unlimited events** on every plan. There is no price per event and no event type: you pay for storage.
 - **Galleries stay open** for guests and couples as long as you keep your plan. Events have no closing date of their own.
 - **One storage pool:** all your events share the plan's storage. What counts is everything stored: the gallery versions and the full-quality originals. A typical wedding of 2,000 photos with originals is about 25 GB.
-- **Live events are never cut off:** a live event may go up to 10% past a full plan so the day finishes. Couple's galleries stop taking new photos when the plan is full.
+- **Live events are never cut off:** camera uploads may go up to 10% past a full plan so the day finishes. Photos you upload to the couple's gallery stop when the plan is full.
 - **Events → plan bar** shows the storage used of your plan and the paid-until date. We email you at 80% and at 100%.
 - **Free space:** open an old event → **Overview → Gallery & storage → Delete photos to free storage**, and type the event's name to confirm. All its photos are deleted for good (download what you need first); the event stays in your list as a record. Not possible while the event is live.
 - **Bigger plan:** **Renew or change plan** on the Events page. Changing plan credits the days left on your current plan. A smaller plan is only possible once your photos fit it.
@@ -99,7 +97,7 @@ Current prices are always on [the pricing page](https://im.mcreatik.com/pricing)
 
 - **Switch it on per event:** open the event → **Settings → Face search** → **Find my photos**. It's your choice for each event, as your client prefers.
 - **Events a month:** Pro can switch it on for **3 new events a month** and Studio for **8**. The card shows how many you've used. An event keeps it once switched on (off and on again doesn't count twice), and the allowance renews on the 1st. Need more in a busy month? Contact McreatiK.
-- A couple's gallery has no guest gallery, so it has no face search.
+- Face search works on the guests' live gallery; it never scans the couple's gallery.
 - **Which photos are scanned:** photos in the guest gallery that guests can see. **Hidden** photos are not scanned until you show them again (then they are scanned within a minute), and photos with no face in them (decor, rings, food) are skipped automatically. Your client gallery is never scanned.
 - **Switches (Settings → Face search):** you switch **Find my photos** on and off yourself, like the gallery switches. Turning it off deletes the event's face data; turning it on again scans all photos again.
 - **Private gallery:** a second switch (needs Find my photos on). Guests then see **no photos** until they take a selfie, and after that **only the photos they are in**; nobody sees the whole gallery. Good for families who want privacy. Guests who don't take a selfie see nothing, so tell them clearly on your board. Your client gallery is not affected.

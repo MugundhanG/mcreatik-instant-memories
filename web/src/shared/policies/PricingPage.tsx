@@ -44,7 +44,7 @@ function Plans({ plans }: { plans: StoragePlans }) {
         })}
       </div>
       <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-ink/85">
-        <li><b className="font-medium">Unlimited events</b> on every plan: weddings, receptions, birthdays, engagements and client-only galleries.</li>
+        <li><b className="font-medium">Unlimited events</b> on every plan, each with a live gallery for guests and a private gallery for the couple. Use either or both.</li>
         <li>Galleries stay open for guests and couples as long as you keep your plan. No closing dates per event.</li>
         <li>All your events share the plan's storage. Free space any time by deleting an old event's photos from your dashboard.</li>
         <li>A live event is never cut off: it may go a little past a full plan so the day finishes.</li>
