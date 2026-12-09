@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { adminApi, ApiError } from '../lib/api'
 import type { BillingSummary, PlanStatus, StoragePlan } from '../lib/types'
 import { qrSvg } from '../shared/qr'
-import { formatGb, isStoragePlan, rupees, sizeLabel, STORAGE_PLAN_NAME, STORAGE_PLANS, storagePlanAmount, storagePlanGb, storagePlanPrice, upiLink } from './plans'
+import { formatGb, isStoragePlan, rupees, sizeLabel, STORAGE_PLAN_NAME, STORAGE_PLANS, storagePlanAmount, storagePlanGb, storagePlanPrice, planFaceLabel, upiLink } from './plans'
 import { Button, ErrorText, inputClass } from './ui'
 
 /** Plans are paid monthly or yearly (a year costs 10 months). */
@@ -95,6 +95,7 @@ export function StoragePlanDialog({ billing, status, initialPlan, reason, onPaid
                 <span className="block text-sm font-semibold">{STORAGE_PLAN_NAME[p]}</span>
                 <span className="block text-xs text-muted">{sizeLabel(storagePlanGb(p, plans))}</span>
                 <span className="mt-1 block text-sm tabular-nums">{rupees(storagePlanPrice(p, plans))}<span className="text-xs text-muted">/mo</span></span>
+                <span className={`mt-1 block text-[11px] leading-tight ${p === 'STARTER' ? 'text-muted' : 'text-emerald-700'}`}>{p === 'STARTER' ? 'No Find my photos' : 'Find my photos'}</span>
                 {current === p && <span className="mt-1 block text-[11px] font-medium text-[#8a5a1c]">Your plan</span>}
               </button>
             ))}
@@ -160,7 +161,7 @@ export function StoragePlanDialog({ billing, status, initialPlan, reason, onPaid
             </form>
           )}
           <p className="text-center text-xs text-muted">
-            Add-on per event: <b className="font-medium text-ink">Find my photos</b> (AI face search for guests), {rupees(billing.prices.faceSearchMain ?? 1499)} Main · {rupees(billing.prices.faceSearchQuick ?? 699)} Quick.
+            <b className="font-medium text-ink">Find my photos</b> (AI face search for guests): Pro {planFaceLabel('PRO', plans).toLowerCase()}, Studio {planFaceLabel('STUDIO', plans).toLowerCase()}.
             {' '}<a href="/pricing" target="_blank" rel="noreferrer" className="underline underline-offset-2">Pricing</a>
             {' · '}<a href="/refunds" target="_blank" rel="noreferrer" className="underline underline-offset-2">Refunds</a>
           </p>

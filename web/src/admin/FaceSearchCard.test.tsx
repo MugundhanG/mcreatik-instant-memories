@@ -38,6 +38,30 @@ function serve(initial: FaceSearchStatus) {
 describe('Face search card', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('Pro includes it: the switch works, shows this month’s use, and nothing is sold per event', async () => {
+    serve(status({ plan: { included: true, planActive: true, usedThisMonth: 1, limit: 3 } }))
+    render(<FaceSearchCard event={event()} billing={{ ...billing, plan: 'PRO', packActive: true }} superAdmin={false} />)
+    const toggle = await screen.findByRole('switch', { name: 'Find my photos' })
+    expect(toggle).toBeEnabled()
+    expect(screen.getByTestId('face-search-pack-hint')).toHaveTextContent('Included in your plan: 1 of 3 events this month used')
+    expect(screen.queryByRole('button', { name: /Add face search/ })).not.toBeInTheDocument()
+  })
+
+  it('Starter does not include it and says to move to Pro or Studio', async () => {
+    serve(status({ plan: { included: false, planActive: true, usedThisMonth: 0, limit: 0 } }))
+    render(<FaceSearchCard event={event()} billing={{ ...billing, plan: 'STARTER', packActive: true }} superAdmin={false} />)
+    expect(await screen.findByRole('switch', { name: 'Find my photos' })).toBeDisabled()
+    expect(screen.getByTestId('face-search-unavailable')).toHaveTextContent('Not in the Starter plan. Move to Pro or Studio')
+    expect(screen.queryByRole('button', { name: /Add face search/ })).not.toBeInTheDocument()
+  })
+
+  it('a used-up monthly allowance says when it renews', async () => {
+    serve(status({ plan: { included: true, planActive: true, usedThisMonth: 3, limit: 3 } }))
+    render(<FaceSearchCard event={event()} billing={{ ...billing, plan: 'PRO', packActive: true }} superAdmin={false} />)
+    expect(await screen.findByRole('switch', { name: 'Find my photos' })).toBeDisabled()
+    expect(screen.getByTestId('face-search-unavailable')).toHaveTextContent('This month’s 3 events with Find my photos are used')
+  })
+
   it('offers the add-on with its price when off', async () => {
     serve(status())
     render(<FaceSearchCard event={event()} billing={billing} superAdmin={false} />)

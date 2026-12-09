@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { adminApi, ApiError } from '../lib/api'
 import { timeAgo } from '../lib/format'
 import type { BillingSettings, EventPayment, Plan, StoragePlans, StudioBilling } from '../lib/types'
-import { FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, isPack, isStoragePlan, PACK_EVENTS, PACKS, packShortName, PLAN_LABEL, STORAGE_PLANS } from './plans'
+import { isPack, isStoragePlan, PACK_EVENTS, packShortName, PLAN_LABEL, STORAGE_PLANS } from './plans'
 import { Button, Card, ErrorText, Field, inputClass } from './ui'
 import { useConfirm } from './useConfirm'
 
@@ -106,7 +106,7 @@ export function StoragePlansCard() {
   return (
     <Card title="Monthly plans">
       <form onSubmit={save} className="space-y-3" data-testid="storage-plans-settings">
-        <p className="text-sm text-muted">Unlimited events; studios pay for storage. A year is charged as 10 months.</p>
+        <p className="text-sm text-muted">Unlimited events; studios pay for storage. A year is charged as 10 months. New studios get one free event (5 GB, 14 days).</p>
         {rows.map(([name, price, gb]) => (
           <div key={name} className="grid grid-cols-[5rem_1fr_1fr] items-end gap-3">
             <span className="pb-2 text-sm font-medium">{name}</span>
@@ -114,6 +114,16 @@ export function StoragePlansCard() {
             <Field label="Storage (GB)"><input className={inputClass} inputMode="numeric" aria-label={`${name} storage`} value={p[gb]} onChange={num(gb)} /></Field>
           </div>
         ))}
+        <div className="grid grid-cols-[5rem_1fr_1fr] items-end gap-3 border-t border-line pt-3">
+          <span className="pb-2 text-sm font-medium">Find my photos</span>
+          <Field label="Pro: events a month" hint="0 = no limit">
+            <input className={inputClass} inputMode="numeric" aria-label="Pro Find my photos events a month" value={p.proFaceEvents ?? 3} onChange={num('proFaceEvents')} />
+          </Field>
+          <Field label="Studio: events a month" hint="0 = no limit">
+            <input className={inputClass} inputMode="numeric" aria-label="Studio Find my photos events a month" value={p.studioFaceEvents ?? 8} onChange={num('studioFaceEvents')} />
+          </Field>
+        </div>
+        <p className="text-xs text-muted">Find my photos is included with Pro and Studio (not Starter): each plan may switch it on for this many new events a month, which keeps AWS costs under the plan price. About ₹550–760 of AWS per large wedding.</p>
         <ErrorText>{error}</ErrorText>
         <div className="flex items-center justify-end gap-3">
           {saved && <span role="status" className="text-sm text-emerald-700">Saved ✓</span>}
@@ -145,10 +155,9 @@ export function BillingSettingsCard() {
       setError(err instanceof ApiError ? err.message : 'Could not save')
     }
   }
-  const num = (k: keyof BillingSettings) => (e: React.ChangeEvent<HTMLInputElement>) => setS({ ...s, [k]: Number(e.target.value) || 0 })
 
   return (
-    <Card title="Payments & prices">
+    <Card title="Payment details">
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         <Field label="Your UPI ID" hint="Studios pay here (QR and UPI app button)">
           <input className={inputClass} value={s.upiId ?? ''} onChange={(e) => setS({ ...s, upiId: e.target.value })} placeholder="mcreatik@okicici" />
@@ -156,79 +165,9 @@ export function BillingSettingsCard() {
         <Field label="Name shown in the UPI app">
           <input className={inputClass} value={s.payeeName ?? ''} onChange={(e) => setS({ ...s, payeeName: e.target.value })} placeholder="McreatiK Studios" />
         </Field>
-        <Field label="Main event: single price (₹)">
-          <input className={inputClass} inputMode="numeric" value={s.perEventPrice} onChange={num('perEventPrice')} />
-        </Field>
-        <Field label="Quick event: single price (₹)">
-          <input className={inputClass} inputMode="numeric" value={s.quickPrice} onChange={num('quickPrice')} />
-        </Field>
-        <Field label="Main pack · 2 events (₹/month)">
-          <input className={inputClass} inputMode="numeric" value={s.main2Price} onChange={num('main2Price')} />
-        </Field>
-        <Field label="Main pack · 4 events (₹/month)">
-          <input className={inputClass} inputMode="numeric" value={s.main4Price} onChange={num('main4Price')} />
-        </Field>
-        <Field label="Quick pack · 2 events (₹/month)">
-          <input className={inputClass} inputMode="numeric" value={s.quick2Price} onChange={num('quick2Price')} />
-        </Field>
-        <Field label="Quick pack · 4 events (₹/month)">
-          <input className={inputClass} inputMode="numeric" value={s.quick4Price} onChange={num('quick4Price')} />
-        </Field>
-        <Field label="Main pack · 2 events: extra event (₹)" hint="Main or Quick, once the month's events are used">
-          <input className={inputClass} inputMode="numeric" value={s.main2ExtraPrice} onChange={num('main2ExtraPrice')} />
-        </Field>
-        <Field label="Main pack · 4 events: extra event (₹)" hint="Main or Quick, once the month's events are used">
-          <input className={inputClass} inputMode="numeric" value={s.main4ExtraPrice} onChange={num('main4ExtraPrice')} />
-        </Field>
-        <Field label="Quick pack · 2 events: extra Quick event (₹)">
-          <input className={inputClass} inputMode="numeric" value={s.quick2ExtraPrice} onChange={num('quick2ExtraPrice')} />
-        </Field>
-        <Field label="Quick pack · 4 events: extra Quick event (₹)">
-          <input className={inputClass} inputMode="numeric" value={s.quick4ExtraPrice} onChange={num('quick4ExtraPrice')} />
-        </Field>
-        <Field label="Main event for a Quick-pack studio (₹)" hint="While its Quick pack is paid up">
-          <input className={inputClass} inputMode="numeric" value={s.quickPackMainPrice} onChange={num('quickPackMainPrice')} />
-        </Field>
-        <Field label="Find my photos: Main event (₹)" hint="Face-search add-on, per event">
-          <input className={inputClass} inputMode="numeric" value={s.faceSearchMainPrice ?? FACE_SEARCH_MAIN_DEFAULT} onChange={num('faceSearchMainPrice')} />
-        </Field>
-        <Field label="Find my photos: Quick event (₹)" hint="Face-search add-on, per event">
-          <input className={inputClass} inputMode="numeric" value={s.faceSearchQuickPrice ?? FACE_SEARCH_QUICK_DEFAULT} onChange={num('faceSearchQuickPrice')} />
-        </Field>
-        <Field label="Find my photos with Main 2 pack (₹ a month on top)" hint="Added to the pack's price while it is on">
-          <input className={inputClass} inputMode="numeric" value={s.facePackMain2Price ?? 500} onChange={num('facePackMain2Price')} />
-        </Field>
-        <Field label="Find my photos with Main 4 pack (₹ a month on top)" hint="Added to the pack's price while it is on">
-          <input className={inputClass} inputMode="numeric" value={s.facePackMain4Price ?? 1000} onChange={num('facePackMain4Price')} />
-        </Field>
-        <Field label="Find my photos with Quick 2 pack (₹ a month on top)" hint="Added to the pack's price while it is on">
-          <input className={inputClass} inputMode="numeric" value={s.facePackQuick2Price ?? 500} onChange={num('facePackQuick2Price')} />
-        </Field>
-        <Field label="Find my photos with Quick 4 pack (₹ a month on top)" hint="Added to the pack's price while it is on">
-          <input className={inputClass} inputMode="numeric" value={s.facePackQuick4Price ?? 1000} onChange={num('facePackQuick4Price')} />
-        </Field>
-        <Field label="Upgrade a Quick event to Main (₹)">
-          <input className={inputClass} inputMode="numeric" value={s.upgradePrice} onChange={num('upgradePrice')} />
-        </Field>
-        <Field label="Offer the upgrade after (guests)" hint="Unique guests on a Quick event">
-          <input className={inputClass} inputMode="numeric" value={s.upgradeGuests} onChange={num('upgradeGuests')} />
-        </Field>
-        <Field label="Storage (₹ per GB per month)">
-          <input className={inputClass} inputMode="numeric" value={s.storageGbPrice} onChange={num('storageGbPrice')} />
-        </Field>
-        <Field label="Storage included with a Main event (GB)" hint="Free for the included months below">
-          <input className={inputClass} inputMode="numeric" value={s.freeStorageGb} onChange={num('freeStorageGb')} />
-        </Field>
-        <Field label="Storage included with a Quick event (GB)" hint="Free for the included months below">
-          <input className={inputClass} inputMode="numeric" value={s.freeStorageGbQuick ?? s.freeStorageGb} onChange={num('freeStorageGbQuick')} />
-        </Field>
-        <Field label="Client gallery setup (₹ each)">
-          <input className={inputClass} inputMode="numeric" value={s.clientSetupPrice} onChange={num('clientSetupPrice')} />
-        </Field>
-        <Field label="Included months (and default length)" hint="Then the photos are deleted 30 days later unless kept longer">
-          <input className={inputClass} inputMode="numeric" value={s.activeMonths} onChange={num('activeMonths')} />
-        </Field>
-        <div className="flex items-end justify-end gap-3">
+        <p className="text-xs text-muted sm:col-span-2">Prices are set in Monthly plans above. The older per-event and pack prices are kept as they were for past events and are no longer shown.</p>
+        <div className="flex items-center justify-end gap-3 sm:col-span-2">
+          <ErrorText>{error}</ErrorText>
           {saved && <span role="status" className="text-sm text-emerald-700">Saved ✓</span>}
           <Button type="submit" variant="primary">Save</Button>
         </div>
@@ -281,7 +220,8 @@ export function StudioPlan({ billing, onChange }: { billing: StudioBilling; onCh
   const used = planChanged ? 0 : billing.usedThisMonth
   const packLeft = isPack(plan) && (planChanged || billing.packActive) ? Math.max(0, perMonth - used) : 0
   // Monthly storage plans are what studios buy now; the older packs stay listed for studios still on them.
-  const plans: Plan[] = [...STORAGE_PLANS, 'UNLIMITED', 'PER_EVENT', ...PACKS, ...(billing.plan === 'MONTHLY' ? ['MONTHLY' as Plan] : [])]
+  // The monthly plans; an older package only while the studio is still on it (to keep it until it moves).
+  const plans: Plan[] = [...STORAGE_PLANS, 'UNLIMITED', ...(isStoragePlan(billing.plan) || billing.plan === 'UNLIMITED' ? [] : [billing.plan])]
 
   const edit = <T,>(set: (v: T) => void) => (v: T) => { setSaved(false); set(v) }
   const reset = () => {

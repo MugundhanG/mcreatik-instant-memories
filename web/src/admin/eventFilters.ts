@@ -1,9 +1,8 @@
-import type { EventStatus, EventSummary, EventType } from '../lib/types'
+import type { EventStatus, EventSummary } from '../lib/types'
 
 export type SortKey = 'newest' | 'oldest' | 'name'
 
 export interface EventFilter {
-  type: EventType | ''
   status: EventStatus | ''
   studio: string
   year: string
@@ -13,7 +12,7 @@ export interface EventFilter {
   sort: SortKey
 }
 
-export const EMPTY_FILTER: EventFilter = { type: '', status: '', studio: '', year: '', month: '', from: '', to: '', sort: 'newest' }
+export const EMPTY_FILTER: EventFilter = { status: '', studio: '', year: '', month: '', from: '', to: '', sort: 'newest' }
 
 const KEYS = Object.keys(EMPTY_FILTER) as (keyof EventFilter)[]
 
@@ -39,7 +38,6 @@ export const isFiltered = (f: EventFilter) => KEYS.some((k) => k !== 'sort' && f
 export function applyFilter(events: EventSummary[], f: EventFilter): EventSummary[] {
   const out = events.filter((e) => {
     const d = e.eventDate
-    if (f.type && (e.eventType ?? 'MAIN') !== f.type) return false
     if (f.status && e.status !== f.status) return false
     if (f.studio && e.ownerId !== f.studio) return false
     if (f.year && d.slice(0, 4) !== f.year) return false

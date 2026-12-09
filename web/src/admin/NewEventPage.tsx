@@ -12,8 +12,8 @@ import { Button, Card, ErrorText, Field, inputClass } from './ui'
 /** How this event will be paid for: the pack, a bought event, or a price to pay. */
 function coverage(b: BillingSummary, type: EventType): string {
   if (b.free) return 'Included in your plan.'
-  if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with a plan.'
-  if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
+  if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with the Pro and Studio plans.'
+  if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Each event has a live gallery for guests and a gallery for the couple; use either or both. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
   if (!isPack(b.plan) && (b.trialEvents ?? 0) <= 0 && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
   if (type === 'CLIENT') {
     return b.clientCredits > 0
@@ -152,6 +152,7 @@ export default function NewEventPage() {
               </select>
             </Field>
           )}
+          {legacy ? (
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Event type</legend>
             <div role="radiogroup" aria-label="Event type" className="grid gap-2 sm:grid-cols-3">
@@ -176,6 +177,11 @@ export default function NewEventPage() {
             </div>
             {billing && !ownerId && <p className="mt-2 text-xs text-muted" data-testid="coverage">{coverage(billing, eventType)}</p>}
           </fieldset>
+          ) : (
+            // Monthly plans: no event types. Every event has the guests' live gallery and the couple's gallery; the
+            // studio uses either or both, and can switch either off in Settings → Gallery access.
+            billing && !ownerId && <p className="rounded-lg bg-stone-50 px-3 py-2 text-sm text-muted" data-testid="coverage">{coverage(billing, eventType)}</p>
+          )}
           <Field label="Event name" hint="Shown to guests, e.g. “Arun & Priya Wedding”">
             <input className={inputClass} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>

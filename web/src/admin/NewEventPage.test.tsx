@@ -88,6 +88,7 @@ describe('New event: how long the galleries stay open', () => {
     expect(await screen.findByTestId('coverage')).toHaveTextContent('unlimited events on your Pro plan')
     expect(screen.queryByRole('combobox', { name: 'Gallery open for' })).not.toBeInTheDocument()
     expect(screen.queryByTestId('price-MAIN')).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Event type' })).not.toBeInTheDocument() // no event types on a plan
   })
 
   it('a studio without a plan is offered the monthly plans when the event is refused', async () => {

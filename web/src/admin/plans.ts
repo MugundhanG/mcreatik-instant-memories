@@ -31,6 +31,13 @@ export function storagePlanGb(plan: StoragePlan, plans: StoragePlans): number {
   return plan === 'STARTER' ? plans.starterGb : plan === 'PRO' ? plans.proGb : plans.studioGb
 }
 
+/** Find my photos with a plan: "Not included", "Included", or "3 events a month". */
+export function planFaceLabel(plan: StoragePlan, plans: StoragePlans): string {
+  if (plan === 'STARTER') return 'Not included'
+  const n = plan === 'PRO' ? plans.proFaceEvents ?? 3 : plans.studioFaceEvents ?? 8
+  return n === 0 ? 'Included, any event' : `Included on ${n} events a month`
+}
+
 /** "200 GB", "1 TB". */
 export const sizeLabel = (gb: number) => (gb >= 1000 && gb % 1000 === 0 ? `${gb / 1000} TB` : `${gb.toLocaleString('en-IN')} GB`)
 

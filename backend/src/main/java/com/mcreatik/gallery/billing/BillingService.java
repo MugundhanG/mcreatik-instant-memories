@@ -95,8 +95,21 @@ public class BillingService {
      */
     public enum Item { MAIN_EVENT, QUICK_EVENT, UPGRADE, PLAN, STORAGE, CLIENT_SETUP, EXTEND, STORAGE_EXTEND, FACE_SEARCH, FACE_PACK }
 
-    /** Prices (₹ a month) and storage (GB) of the three monthly plans, set by McreatiK. A year costs 10 months. */
-    public record StoragePlans(int starterPrice, int proPrice, int studioPrice, int starterGb, int proGb, int studioGb) {
+    /**
+     * Prices (₹ a month) and storage (GB) of the three monthly plans, set by McreatiK. A year costs 10 months.
+     * Find my photos comes with Pro and Studio: {@code proFaceEvents} / {@code studioFaceEvents} new events a month
+     * (0 = no limit). Starter has none.
+     */
+    public record StoragePlans(int starterPrice, int proPrice, int studioPrice, int starterGb, int proGb, int studioGb,
+                               Integer proFaceEvents, Integer studioFaceEvents) {
+        public int faceEvents(Plan plan) {
+            return switch (plan) {
+                case PRO -> proFaceEvents == null ? 0 : proFaceEvents;
+                case STUDIO -> studioFaceEvents == null ? 0 : studioFaceEvents;
+                default -> -1; // none
+            };
+        }
+
         public int price(Plan plan) {
             return switch (plan) {
                 case STARTER -> starterPrice;
@@ -343,8 +356,11 @@ public class BillingService {
     }
 
     public StoragePlans storagePlans() {
-        return jdbc.queryForObject("SELECT starter_price, pro_price, studio_price, starter_gb, pro_gb, studio_gb FROM billing_settings",
-                (rs, n) -> new StoragePlans(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getInt(6)));
+        return jdbc.queryForObject("""
+                SELECT starter_price, pro_price, studio_price, starter_gb, pro_gb, studio_gb, pro_face_events, studio_face_events
+                FROM billing_settings""",
+                (rs, n) -> new StoragePlans(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getInt(6),
+                        rs.getInt(7), rs.getInt(8)));
     }
 
     public StoragePlans updateStoragePlans(StoragePlans p) {
@@ -354,8 +370,16 @@ public class BillingService {
                 throw ApiException.badRequest("INVALID_PRICE", "Prices and storage must be between 1 and 100,000");
             }
         }
-        jdbc.update("UPDATE billing_settings SET starter_price = ?, pro_price = ?, studio_price = ?, starter_gb = ?, pro_gb = ?, studio_gb = ?",
-                v[0], v[1], v[2], v[3], v[4], v[5]);
+        StoragePlans now = storagePlans();
+        int pro = p.proFaceEvents() == null ? now.proFaceEvents() : p.proFaceEvents();
+        int studio = p.studioFaceEvents() == null ? now.studioFaceEvents() : p.studioFaceEvents();
+        if (pro < 0 || pro > 1000 || studio < 0 || studio > 1000) {
+            throw ApiException.badRequest("INVALID_PRICE", "Find my photos events a month must be between 0 (no limit) and 1,000");
+        }
+        jdbc.update("""
+                UPDATE billing_settings SET starter_price = ?, pro_price = ?, studio_price = ?, starter_gb = ?, pro_gb = ?, studio_gb = ?,
+                       pro_face_events = ?, studio_face_events = ?""",
+                v[0], v[1], v[2], v[3], v[4], v[5], pro, studio);
         return storagePlans();
     }
 
@@ -651,6 +675,30 @@ public class BillingService {
 
     /** Uses one of this month's pack face searches for an event; the caller checked {@link #facePackCovers}. */
     @Transactional
+    /** Find my photos under a Pro or Studio plan: whether the studio has it, and this month's use of its allowance. */
+    public record FacePlan(boolean included, boolean planActive, int usedThisMonth, int limit) {
+        /** May switch it on for one more event now. */
+        public boolean canAdd() {
+            return included && planActive && (limit == 0 || usedThisMonth < limit);
+        }
+    }
+
+    public FacePlan facePlan(UUID studioId) {
+        Account a = account(studioId, false);
+        if (!a.plan().storage()) {
+            return new FacePlan(false, false, 0, 0);
+        }
+        int limit = storagePlans().faceEvents(a.plan());
+        int used = charges(studioId, "PLAN_FACE", monthStart(), Instant.now().plusSeconds(60));
+        return new FacePlan(limit >= 0, a.storageActive(today()), used, Math.max(0, limit));
+    }
+
+    /** Switching Find my photos on under the plan uses one of this month's; the event then keeps it. */
+    public void useFacePlan(UUID studioId, UUID eventId) {
+        recordCharge(studioId, eventId, "PLAN_FACE");
+        faces.setPaid(eventId, true);
+    }
+
     public void useFacePack(UUID studioId, UUID eventId) {
         recordCharge(studioId, eventId, "FACE");
         faces.setPaid(eventId, true);
@@ -716,6 +764,9 @@ public class BillingService {
             }
             case FACE_SEARCH -> {
                 ownedEvent(studioId, p.eventId());
+                if (account(studioId, false).plan().storage()) {
+                    throw ApiException.conflict("PLAN_INCLUDES", "Find my photos comes with the Pro and Studio plans: switch it on in the event's Settings.");
+                }
                 var row = jdbc.queryForMap("SELECT event_type, face_search_enabled, face_search_paid FROM events WHERE id = ?", p.eventId());
                 if (EventType.CLIENT.name().equals(row.get("event_type"))) {
                     throw ApiException.badRequest("NOT_AVAILABLE", "Face search is for guest galleries (Main and Quick events)");

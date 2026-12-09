@@ -237,18 +237,21 @@ Updates need SSH. Keep two ways in:
 - build variable `VITE_API_BASE_URL=https://im-api.mcreatik.com` (optional `VITE_MEDIA_BASE_URL`, default `https://im-media.mcreatik.com`)
 - beta: `env.beta` names the Worker `mcreatik-instant-memories-beta` (`npx wrangler deploy --env beta`)
 
-`web/worker/index.js` runs first (it redirects the old address, see below), then `not_found_handling: single-page-application` serves `index.html` for every route. Cloudflare Workers Builds deploys automatically on every push to the **production branch**, set in the dashboard (Worker, Settings, Build). It must be `main`. Pushes to any other branch are preview builds and never reach `im.mcreatik.com`. In November 2026 it pointed at an old working branch, and merges to `main` silently stayed off the site. To redeploy without a push, call the Worker's `main` deploy hook (Settings, Build, Deploy Hooks; the URL is a secret): `curl -X POST "<hook URL>"`. After a merge, check that `/pricing` shows the expected "Last updated" date. Security headers come from `web/scripts/headers.template`: `npm run build` runs `scripts/gen-headers.mjs`, which writes `dist/_headers` with the API and media origins of that build, so each environment's CSP allows only its own servers.
+`web/worker/index.js` runs first (it can redirect the old address, see below), then `not_found_handling: single-page-application` serves `index.html` for every route. Cloudflare Workers Builds deploys automatically on every push to the **production branch**, set in the dashboard (Worker, Settings, Build). It must be `main`. Pushes to any other branch are preview builds and never reach `im.mcreatik.com`. In November 2026 it pointed at an old working branch, and merges to `main` silently stayed off the site. To redeploy without a push, call the Worker's `main` deploy hook (Settings, Build, Deploy Hooks; the URL is a secret): `curl -X POST "<hook URL>"`. After a merge, check that `/pricing` shows the expected "Last updated" date. Security headers come from `web/scripts/headers.template`: `npm run build` runs `scripts/gen-headers.mjs`, which writes `dist/_headers` with the API and media origins of that build, so each environment's CSP allows only its own servers.
 
 ### Address: im.mcreatik.com (moved from live.mcreatik.com)
 
-The web app lives at **im.mcreatik.com**. QR cards and links shared before December 2026 point to **live.mcreatik.com**, so that address must stay attached to the production Worker for good: `web/worker/index.js` answers it with a permanent (301) redirect to the same page on im.mcreatik.com, path and query kept. Never remove the old custom domain.
+The web app lives at **im.mcreatik.com**. QR cards and links shared before December 2026 point to **live.mcreatik.com**, so that address must stay attached to the production Worker for good. `web/worker/index.js` can answer it with a permanent (301) redirect to the same page on im.mcreatik.com, path and query kept, but only while the Worker variable `REDIRECT_TO_IM` is `on` (`web/wrangler.jsonc`, `vars`; `off` by default). Never remove the old custom domain.
 
-One-time steps for the move:
+> **Warning** Turn the redirect on only after im.mcreatik.com opens. On 9 December 2026 it went live before the new domain existed, and every old link failed ("site can't be reached") until it was switched off.
+
+One-time steps for the move, in this order:
 
 1. Cloudflare → Workers → `mcreatik-instant-memories` → Settings → Domains: add `im.mcreatik.com` as a custom domain. Keep `live.mcreatik.com`.
-2. In `~/mcreatik-gallery/gallery.env` on the production VM: `PUBLIC_GALLERY_BASE_URL=https://im.mcreatik.com` and `CORS_ALLOWED_ORIGINS=https://im.mcreatik.com,https://live.mcreatik.com`, then redeploy the backend. New QR codes, emails and links then use im.mcreatik.com.
-3. Open an old gallery link (`https://live.mcreatik.com/e/...`) and check it lands on the same gallery at im.mcreatik.com.
-4. UptimeRobot: point the website monitor at `https://im.mcreatik.com`.
+2. Open `https://im.mcreatik.com/pricing` and check it loads. Do not go on until it does.
+3. In `~/mcreatik-gallery/gallery.env` on the production VM: `PUBLIC_GALLERY_BASE_URL=https://im.mcreatik.com` and `CORS_ALLOWED_ORIGINS=https://im.mcreatik.com,https://live.mcreatik.com`, then redeploy the backend. New QR codes, emails and links then use im.mcreatik.com.
+4. Set `REDIRECT_TO_IM` to `on` in `web/wrangler.jsonc` and merge. Open an old link (`https://live.mcreatik.com/e/...`) and check it lands on the same gallery at im.mcreatik.com.
+5. UptimeRobot: point the website monitor at `https://im.mcreatik.com`.
 
 Studios and couples signed in on the old address sign in once more on the new one (logins are kept per address).
 

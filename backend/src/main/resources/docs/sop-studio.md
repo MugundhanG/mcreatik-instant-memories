@@ -48,41 +48,38 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
 
 ## 3. Create an event
 
-1. **Events** shows all your events and, at the top, your plan: events left this month, any carried over from last month, and events you've bought.
-   - Use **Sort** and the filters (type, status, year, month, from and to date) to find an event fast.
+1. **Events** shows all your events and, at the top, your plan: storage used of the plan and the paid-until date (a new studio sees its free event instead).
+   - Use **Sort** and the filters (status, year, month, from and to date) to find an event fast.
 
-![Events list with the monthly allowance](images/s-events.webp)
+![Events list with the plan bar](images/s-events.webp)
 
-2. Press **New event** and choose the **Event type**:
-   - **Main event:** weddings, receptions, big birthdays, big traditional functions and large corporate events.
-   - **Quick event:** engagements, small birthdays, baby showers and small corporate events, up to about 200 guests. If more guests turn up, the gallery keeps working and the event page offers **Upgrade to Main**.
-   - **Client gallery only:** no live guest gallery and no camera. You upload the edited photos from the dashboard and the couple gets a private gallery to view, select and download. ₹250 per client gallery, plus storage for the months you choose (see 3.1).
+2. Press **New event**. There are no event types: every event has both a **live gallery for guests** (QR code, photos from the cameras) and a **private gallery for the couple** (album selection and full-quality downloads). Use it the way the client needs: live gallery, couple's gallery, or both. To use only one, switch the other off in the event's **Settings → Gallery access**.
 
-   Under the choice, the form confirms the event is included in your plan (or tells you to choose or renew a plan).
+   Every event is included in your plan; only the storage its photos use counts. The form confirms this (or tells you to choose or renew a plan).
 3. Enter the **Event name** guests will see (for example "Rahul & Sneha Engagement"), the **Date** and the **Status** (Upcoming for future events).
-4. **Gallery open for:** how many months the gallery stays open. Main and Quick events include 3 months. Each extra month costs ₹75. You pay for it right after creating the event, in the **Change storage & months** window. A client gallery starts at 1 month, and its price is the setup plus the storage for those months.
-5. **Gallery address** is optional. Leave it empty and you get a hard-to-guess address.
-6. Press **Create event**.
+4. **Gallery address** is optional. Leave it empty and you get a hard-to-guess address.
+5. Press **Create event**. The gallery stays open as long as you keep your plan.
 
 ![New event form](images/s-new-event.webp)
 
 ### Monthly plans and prices
 
-| Plan | Storage | Per month | Per year (2 months free) |
-| --- | --- | --- | --- |
-| **Starter** | 200 GB (about 16,000 full-quality photos) | ₹999 | ₹9,990 |
-| **Pro** | 500 GB (about 41,000 photos) | ₹1,999 | ₹19,990 |
-| **Studio** | 1 TB (about 82,000 photos) | ₹3,499 | ₹34,990 |
+| | Free event | Starter | Pro | Studio |
+| --- | --- | --- | --- | --- |
+| **Price** | Free, once | ₹999 a month · ₹9,990 a year | ₹1,999 a month · ₹19,990 a year | ₹3,499 a month · ₹34,990 a year |
+| **Events** (each with a guest and a couple's gallery) | 1 | Unlimited | Unlimited | Unlimited |
+| **Storage** | 5 GB (about 400 photos), open 14 days | 200 GB (about 16,000 photos) | 500 GB (about 41,000 photos) | 1 TB (about 82,000 photos) |
+| **Find my photos** | No | No | Included (3 events a month) | Included (8 events a month) |
 
-- **Unlimited events** on every plan: Main, Quick and client-only galleries. There is no price per event.
+- **The free event:** every new studio gets one to try McreatiK at a real event. Choose a plan at any time to keep that gallery open, add more photos and use Find my photos; nothing is lost.
+- **Unlimited events** on every plan. There is no price per event and no event type: you pay for storage.
 - **Galleries stay open** for guests and couples as long as you keep your plan. Events have no closing date of their own.
 - **One storage pool:** all your events share the plan's storage. What counts is everything stored: the gallery versions and the full-quality originals. A typical wedding of 2,000 photos with originals is about 25 GB.
-- **Live events are never cut off:** a live event may go up to 10% past a full plan so the day finishes. Client galleries stop taking new photos when the plan is full.
+- **Live events are never cut off:** camera uploads may go up to 10% past a full plan so the day finishes. Photos you upload to the couple's gallery stop when the plan is full.
 - **Events → plan bar** shows the storage used of your plan and the paid-until date. We email you at 80% and at 100%.
 - **Free space:** open an old event → **Overview → Gallery & storage → Delete photos to free storage**, and type the event's name to confirm. All its photos are deleted for good (download what you need first); the event stays in your list as a record. Not possible while the event is live.
 - **Bigger plan:** **Renew or change plan** on the Events page. Changing plan credits the days left on your current plan. A smaller plan is only possible once your photos fit it.
-- **Check the event name and date before creating an event.** They are printed on your QR cards and can't be changed afterwards (contact McreatiK if you made a mistake). Studios can't delete events; you can delete photos. Only McreatiK can delete an event.
-- **Upgrades:** Main and Quick only matter for Find my photos pricing (below). A Quick event that grows past about 200 guests can be upgraded to Main.
+- **Check the event name and date before creating an event.** They are printed on your QR cards and can't be changed afterwards (contact McreatiK if you made a mistake). Studios can't delete events; you can delete their photos. Only McreatiK can delete an event.
 
 ### 3.1 If your plan ends
 
@@ -94,20 +91,15 @@ Renew at any point before step 3 and everything comes back at once, nothing lost
 
 Current prices are always on [the pricing page](https://im.mcreatik.com/pricing).
 
-### Add-on: Find my photos (face search)
+### Find my photos (face search), with Pro and Studio
 
-**Find my photos** lets guests take a selfie in the live gallery and see only the photos they are in. It is an optional add-on, bought per event on top of your plan:
+**Find my photos** lets guests take a selfie in the live gallery and see only the photos they are in. It is **included with the Pro and Studio plans**, at no extra cost; Starter and the free event don't have it.
 
-| | Price |
-| --- | --- |
-| **Main event** | ₹1,499 |
-| **Quick event** (up to about 200 guests) | ₹699 |
-
-Studios still on an older monthly pack with Find my photos added keep it until the pack's paid-until date.
-
-- **How to buy:** open the event, go to **Settings → Face search** and press **Add face search**. Pay with the same UPI QR and UTR as any other purchase; it switches on once the payment counts. McreatiK can also switch it on for an event (for example a free trial). A client gallery has no guest gallery, so it has no face search.
+- **Switch it on per event:** open the event → **Settings → Face search** → **Find my photos**. It's your choice for each event, as your client prefers.
+- **Events a month:** Pro can switch it on for **3 new events a month** and Studio for **8**. The card shows how many you've used. An event keeps it once switched on (off and on again doesn't count twice), and the allowance renews on the 1st. Need more in a busy month? Contact McreatiK.
+- Face search works on the guests' live gallery; it never scans the couple's gallery.
 - **Which photos are scanned:** photos in the guest gallery that guests can see. **Hidden** photos are not scanned until you show them again (then they are scanned within a minute), and photos with no face in them (decor, rings, food) are skipped automatically. Your client gallery is never scanned.
-- **Switches (Settings → Face search):** once bought for an event, you switch **Find my photos** on and off yourself, like the gallery switches. Turning it off deletes the event's face data; turning it on again scans all photos again. You are never charged twice for the same event.
+- **Switches (Settings → Face search):** you switch **Find my photos** on and off yourself, like the gallery switches. Turning it off deletes the event's face data; turning it on again scans all photos again.
 - **Private gallery:** a second switch (needs Find my photos on). Guests then see **no photos** until they take a selfie, and after that **only the photos they are in**; nobody sees the whole gallery. Good for families who want privacy. Guests who don't take a selfie see nothing, so tell them clearly on your board. Your client gallery is not affected.
 - **What guests see:** a **Find my photos** button at the top of the live gallery. They read a short notice, tick **I agree**, and the **front camera** opens inside the page (no back camera, no saved photos, so a guest can only search for themselves). A short face scan plays, then a **Photos of you** page.
 - **Scanning:** once it is on, the photos already in the gallery and every new one are scanned automatically. The card shows **Faces indexed x of y**. If you switch it on after the event, give it a few minutes for a big gallery.
@@ -116,6 +108,7 @@ Studios still on an older monthly pack with Find my photos added keep it until t
 - **Tell your guests:** put it on your board or table card, for example **"Find your photos with a selfie"**. You are responsible for telling guests it is on (see the Terms).
 - **Privacy:** face data is processed by Amazon Web Services in Mumbai, India, only to match photos at that event. It is deleted when a photo is removed, and with the gallery's photos 30 days after the gallery period. If a guest asks to remove their face data, email connect@mcreatik.com.
 - If the card says **Coming soon**, the feature is not switched on for your account yet.
+- Events created before December 2026 keep what was bought for them: face search paid for an event stays with it.
 
 ### Logo watermark on guest downloads
 
@@ -135,7 +128,7 @@ Press **See plans** (or **Renew or change plan**) on the Events page. Choose **S
 
 Pay with the **UPI QR**: scan it with GPay, PhonePe, Paytm or any UPI app (on a phone, tap **Pay with UPI app**), then type the **UTR** (the UPI transaction ID in your app) and press **I've paid**. Your first payment starts once McreatiK has confirmed it (usually within a few hours); after that, renewals are ready **at once** and McreatiK confirms them within a day. If a payment is not received, it is taken back and we contact you (see **Refunds** at the foot of the dashboard).
 
-Studios still on an older monthly pack keep it until its paid-until date, then move to a monthly plan.
+Studios still on an older package (per event or a monthly pack) keep it until its paid-until date, then move to a monthly plan. Their past events, purchases and dates stay exactly as they were.
 
 ## 4. Connect your cameras
 

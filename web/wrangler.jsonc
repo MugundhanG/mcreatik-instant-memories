@@ -8,6 +8,10 @@
   "compatibility_date": "2026-10-01",
   // Forwards the old im.mcreatik.com address to im.mcreatik.com, then serves the static files.
   "main": "./worker/index.js",
+  // Branch builds run `wrangler preview`, which needs this block (it may stay empty).
+  "previews": {},
+  // "on" sends live.mcreatik.com to im.mcreatik.com. Only once im.mcreatik.com is attached and opens.
+  "vars": { "REDIRECT_TO_IM": "on" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

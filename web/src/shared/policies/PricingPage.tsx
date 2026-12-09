@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { publicApi } from '../../lib/api'
 import type { Prices, PublicPricing, StoragePlans } from '../../lib/types'
-import { FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, facePackAddOn, packWithFacePrice, sizeLabel, STORAGE_PLAN_NAME, STORAGE_PLANS, storagePlanGb, storagePlanPrice } from '../../admin/plans'
+import { FACE_SEARCH_MAIN_DEFAULT, FACE_SEARCH_QUICK_DEFAULT, facePackAddOn, packWithFacePrice, planFaceLabel, sizeLabel, STORAGE_PLAN_NAME, STORAGE_PLANS, storagePlanGb, storagePlanPrice } from '../../admin/plans'
 import { BUSINESS } from './business'
 import { PolicyLayout, Section } from './PolicyLayout'
 
@@ -23,7 +23,7 @@ function PriceCard({ name, price, unit, body }: { name: string; price: number; u
 const photosIn = (gb: number) => (Math.round((gb * 1024) / 12.5 / 1000) * 1000).toLocaleString('en-IN')
 
 /** The three monthly storage plans, the face search add-on, and what happens if a plan ends. */
-function Plans({ plans, mainFace, quickFace }: { plans: StoragePlans; mainFace: number; quickFace: number }) {
+function Plans({ plans }: { plans: StoragePlans }) {
   const best: Record<string, string> = { STARTER: 'A few events a month', PRO: 'Busy wedding season', STUDIO: 'Large studios and archives' }
   return (
     <div data-testid="prices">
@@ -37,27 +37,28 @@ function Plans({ plans, mainFace, quickFace }: { plans: StoragePlans; mainFace: 
               <p className="mt-1 text-sm text-muted">a month · {rupees(storagePlanPrice(p, plans) * 10)} a year</p>
               <p className="mt-3 text-sm font-medium text-ink">{sizeLabel(gb)} of photos</p>
               <p className="text-sm text-ink/85">about {photosIn(gb)} full-quality photos</p>
+              <p className="mt-3 text-sm"><span className="font-medium text-ink">Find my photos:</span> <span className={p === 'STARTER' ? 'text-muted' : 'text-ink/85'}>{planFaceLabel(p, plans)}</span></p>
               <p className="mt-2 text-xs text-muted">{best[p]}</p>
             </div>
           )
         })}
       </div>
       <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-ink/85">
-        <li><b className="font-medium">Unlimited events</b> on every plan: weddings, receptions, birthdays, engagements and client-only galleries.</li>
+        <li><b className="font-medium">Unlimited events</b> on every plan, each with a live gallery for guests and a private gallery for the couple. Use either or both.</li>
         <li>Galleries stay open for guests and couples as long as you keep your plan. No closing dates per event.</li>
         <li>All your events share the plan's storage. Free space any time by deleting an old event's photos from your dashboard.</li>
         <li>A live event is never cut off: it may go a little past a full plan so the day finishes.</li>
         <li>Pay monthly, or yearly and get 2 months free. Change plan any time: the days left on your current plan are credited.</li>
       </ul>
 
-      <h2 className="mt-8 text-lg font-semibold text-ink">Add-on</h2>
+      <h2 className="mt-8 text-lg font-semibold text-ink">Find my photos, with Pro and Studio</h2>
       <div className="mt-3 rounded-2xl border border-line bg-white p-5" data-testid="face-search-addon">
-        <p className="font-semibold text-ink">Find my photos</p>
-        <p className="mt-1 text-sm text-ink/85">AI face search for guests: {rupees(mainFace)} per Main event, {rupees(quickFace)} per Quick event (up to about 200 guests).</p>
+        <p className="font-semibold text-ink">AI face search for guests</p>
+        <p className="mt-1 text-sm text-ink/85">Included with the Pro and Studio plans, at no extra cost. Switch it on or off for each event, as your clients prefer. Not part of Starter or the free event.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/85">
           <li>Guests take one selfie with their phone’s front camera and see only the photos they are in. New photos of them appear by themselves.</li>
           <li><b className="font-medium">Private gallery</b> included: guests see no photos until their selfie, then only their own.</li>
-          <li>Switch it on per event from your dashboard (Settings → Face search); you are never charged twice for the same event.</li>
+          <li>Switch it on per event from your dashboard (Settings → Face search). Once on, the event keeps it, even if you turn it off and on again.</li>
         </ul>
         <p className="mt-2 text-sm text-muted">
           Optional, and guests must agree before using it. Face data is processed in Mumbai, India, only to match photos at that event, and
@@ -172,8 +173,7 @@ export default function PricingPage() {
       {failed && <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Prices could not be loaded right now. Please refresh, or contact us.</p>}
       {!p && !failed && <p className="mt-6 text-sm text-muted">Loading prices…</p>}
       {p && (p.plans ? (
-        <Plans plans={p.plans} mainFace={p.packages?.faceSearchMain ?? p.faceSearchMainPrice ?? FACE_SEARCH_MAIN_DEFAULT}
-          quickFace={p.packages?.faceSearchQuick ?? p.faceSearchQuickPrice ?? FACE_SEARCH_QUICK_DEFAULT} />
+        <Plans plans={p.plans} />
       ) : p.packages ? <Packages k={p.packages} /> : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2" data-testid="prices">
           <PriceCard name="Per event" price={p.perEventPrice} unit="per event" body="Pay only when you create an event. Bought events never expire." />
