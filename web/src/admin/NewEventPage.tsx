@@ -12,8 +12,9 @@ import { Button, Card, ErrorText, Field, inputClass } from './ui'
 /** How this event will be paid for: the pack, a bought event, or a price to pay. */
 function coverage(b: BillingSummary, type: EventType): string {
   if (b.free) return 'Included in your plan.'
+  if ((b.trialEvents ?? 0) > 0 && type !== 'CLIENT') return 'Your free event: 5 GB of photos (about 400), open for 14 days from the event date. Find my photos comes with a plan.'
   if (isStoragePlan(b.plan)) return b.packActive ? `Included: unlimited events on your ${STORAGE_PLAN_NAME[b.plan]} plan. Only the storage the photos use counts.` : 'Your plan has ended: renew it to create events.'
-  if (!isPack(b.plan) && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
+  if (!isPack(b.plan) && (b.trialEvents ?? 0) <= 0 && b.mainCredits <= 0 && b.quickCredits <= 0 && b.clientCredits <= 0) return 'Choose a monthly plan to create events: unlimited events, from 200 GB of storage.'
   if (type === 'CLIENT') {
     return b.clientCredits > 0
       ? `Uses 1 of your ${b.clientCredits} paid client galler${b.clientCredits === 1 ? 'y' : 'ies'}. Then add storage for the photos.`

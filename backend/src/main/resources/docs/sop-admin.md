@@ -44,7 +44,7 @@ As the super admin you see extra menu items that studios never see: **Studios**,
 
 ## 3. Add a studio
 
-Most studios now sign up themselves at **im.mcreatik.com/admin/signup** with an email code. Each one starts on the per-event plan with **one free event**, and you get an email "[New studio] name" with their email, WhatsApp number and city: call or message them the same day. Their first payment is held until you approve it (4.1), like any new studio. Signup codes: 10 minutes, 5 tries, one per minute and 5 an hour per email.
+Most studios now sign up themselves at **im.mcreatik.com/admin/signup** with an email code. Each one starts with **one free trial event** (5 GB, open 14 days from the event date, no Find my photos; uploads stop at 5 GB plus 10%; taking a plan lifts all three), and you get an email "[New studio] name" with their email, WhatsApp number and city: call or message them the same day. Their first payment is held until you approve it (4.1), like any new studio. Signup codes: 10 minutes, 5 tries, one per minute and 5 an hour per email. A studio name can sign up once per city ("STUDIO_EXISTS"); for a real second studio of the same name, create its login yourself below.
 
 To create a login for a studio yourself:
 

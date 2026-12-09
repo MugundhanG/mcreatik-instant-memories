@@ -117,6 +117,15 @@ describe('An event on a storage plan', () => {
     expect(calls[0]).toEqual({ path: '/api/admin/events/e1/delete-photos', body: { confirmName: 'Arun & Priya' } })
   })
 
+  it('a free trial event shows its 5 GB and closing date, and offers a plan instead of storage', () => {
+    render(<GalleryStorageCard event={event({ freeTrial: true, storageQuotaGb: 5, activeUntil: '2026-12-24', status: 'LIVE' })}
+      billing={{ ...billing, plan: 'PER_EVENT', packActive: false }} bytes={2 * GB} onChanged={() => {}} />)
+    expect(screen.getByTestId('storage-card')).toHaveTextContent("of your free event's 5 GB")
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40')
+    expect(screen.getByTestId('active-until')).toHaveTextContent('24 December 2026')
+    expect(screen.queryByRole('button', { name: /Change storage/ })).not.toBeInTheDocument()
+  })
+
   it('a live event cannot be emptied', () => {
     render(<GalleryStorageCard event={event({ status: 'LIVE' })} billing={billing} bytes={2 * GB} onChanged={() => {}} />)
     expect(screen.getByRole('button', { name: 'Delete photos to free storage' })).toBeDisabled()

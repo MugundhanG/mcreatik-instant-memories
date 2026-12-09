@@ -30,6 +30,7 @@ export function GalleryStorageCard({ event, billing, bytes, onChanged }: {
   const [buying, setBuying] = useState<Purchase | null>(null)
   if (!billing) return null
   if (isStoragePlan(billing.plan)) return <PlanEventStorage event={event} billing={billing} bytes={bytes} onChanged={onChanged} />
+  if (event.freeTrial) return <TrialEventStorage event={event} bytes={bytes} />
   const client = event.eventType === 'CLIENT'
   const quota = event.storageQuotaGb ?? 0
   const quotaBytes = quota * GB
@@ -155,6 +156,26 @@ function PlanEventStorage({ event, billing, bytes, onChanged }: { event: EventDe
             {live && <p className="mt-1 text-xs text-muted">Not while the event is live. Mark it completed first.</p>}
           </div>
         ))}
+      </div>
+    </Card>
+  )
+}
+
+/** A new studio's free event: what it holds of its 5 GB, when it closes, and the way to keep going (a plan). */
+function TrialEventStorage({ event, bytes }: { event: EventDetail; bytes: number }) {
+  const quota = (event.storageQuotaGb ?? 5) * GB
+  const percent = Math.min(100, Math.round((bytes / quota) * 100))
+  return (
+    <Card title="Gallery & storage">
+      <div className="space-y-3 text-sm" data-testid="storage-card">
+        <p><b className="tabular-nums">{formatGb(bytes)}</b> <span className="text-muted">of your free event's {event.storageQuotaGb ?? 5} GB</span></p>
+        <div className="h-2 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-label="Storage used" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <div className={`h-full rounded-full ${percent >= 100 ? 'bg-red-500' : percent > 85 ? 'bg-amber-500' : 'bg-[#b37a2c]'}`} style={{ width: `${percent}%` }} />
+        </div>
+        {event.activeUntil && <p data-testid="active-until">Open until <b>{day(event.activeUntil)}</b>, then deleted on {day(event.activeUntil, DELETE_AFTER_DAYS)}.</p>}
+        <p className="rounded-lg bg-[#fbf6ef] px-3 py-2" data-testid="trial-note">
+          <b>Free event.</b> Choose a monthly plan on the Events page to keep this gallery open, add more photos and add Find my photos. Nothing is lost when you do.
+        </p>
       </div>
     </Card>
   )

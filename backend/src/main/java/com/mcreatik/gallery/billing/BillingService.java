@@ -136,6 +136,10 @@ public class BillingService {
     /** Live (Main / Quick) events may go this far past a full plan, so an event is never cut off midway. */
     static final double LIVE_BUFFER = 1.10;
 
+    /** A new studio's free trial event: this much storage, open this many days from the event date, no face search. */
+    public static final int TRIAL_GB = 5;
+    public static final int TRIAL_DAYS = 14;
+
     /** One GB as storage is counted and sold (1024^3 bytes). */
     public static final long GB = 1024L * 1024 * 1024;
     static final int MAX_GB_PER_PAYMENT = 1000;
@@ -229,7 +233,7 @@ public class BillingService {
                           int monthlyPrice, String upiId, String payeeName, List<Payment> payments,
                           int mainCredits, int quickCredits, int carryOver, boolean packActive, LocalDate planPaidUntil,
                           Prices prices, int clientCredits, int quickUnitPrice, LocalDate facePackPaidUntil,
-                          boolean facePackActive) {
+                          boolean facePackActive, int trialEvents) {
     }
 
     /**
@@ -500,6 +504,10 @@ public class BillingService {
                     + " plan ended on " + a.paidUntil() + ". Renew it to create events.");
         }
 
+        if (type != EventType.CLIENT && trialEvents(studioId) > 0) {
+            jdbc.update("UPDATE admin_users SET trial_events = trial_events - 1 WHERE id = ?", studioId);
+            return "TRIAL"; // a new studio's free trial event: small and short (TRIAL_GB, TRIAL_DAYS)
+        }
         if (type == EventType.CLIENT) {
             if (a.clientCredits() > 0) {
                 jdbc.update("UPDATE admin_users SET client_credits = client_credits - 1 WHERE id = ?", studioId);
@@ -564,6 +572,21 @@ public class BillingService {
         return gb;
     }
 
+    public int trialEvents(UUID studioId) {
+        Integer n = jdbc.queryForObject("SELECT trial_events FROM admin_users WHERE id = ?", Integer.class, studioId);
+        return n == null ? 0 : n;
+    }
+
+    /** Created as a free trial event, and its studio has not taken a storage plan since (a plan lifts the limits). */
+    public boolean trialLimits(UUID eventId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM event_charges c JOIN events e ON e.id = c.event_id
+                               JOIN admin_users u ON u.id = e.owner_id
+                               WHERE c.event_id = ? AND c.kind = 'TRIAL'
+                                 AND NOT (u.plan IN ('STARTER', 'PRO', 'STUDIO') AND u.plan_paid_until >= ?))""",
+                Boolean.class, eventId, java.sql.Date.valueOf(today())));
+    }
+
     public void recordCharge(UUID studioId, UUID eventId, String kind) {
         jdbc.update("INSERT INTO event_charges (id, owner_id, event_id, kind) VALUES (?, ?, ?, ?)",
                 UUID.randomUUID(), studioId, eventId, kind);
@@ -592,7 +615,7 @@ public class BillingService {
                 s.upiId(), s.payeeName(), payments("p.studio_id = ?", studioId, 20),
                 a.mainCredits(), a.quickCredits(), carryOver(studioId, a), a.plan().storage() ? a.storageActive(today) : a.packActive(today), a.paidUntil(), prices(s),
                 a.clientCredits(), eventPrice(a, EventType.QUICK, s, today), facePackPaidUntil(studioId),
-                facePackActive(studioId, a, today));
+                facePackActive(studioId, a, today), trialEvents(studioId));
     }
 
     // ---- Find my photos with a pack ----
@@ -702,6 +725,9 @@ public class BillingService {
                 }
                 if (Boolean.TRUE.equals(row.get("face_search_paid"))) {
                     throw ApiException.conflict("ALREADY_PAID", "Face search is already paid for this event: turn it on in Settings");
+                }
+                if (trialLimits(p.eventId())) {
+                    throw ApiException.conflict("NOT_IN_TRIAL", "Find my photos is not part of the free event. Choose a monthly plan to add it.");
                 }
                 if (facePackCovers(studioId, EventType.valueOf((String) row.get("event_type")))) {
                     throw ApiException.conflict("INCLUDED_IN_PACK", "Included in your pack's face search: turn it on in Settings");

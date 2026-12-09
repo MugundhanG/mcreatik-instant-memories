@@ -28,7 +28,8 @@ import com.mcreatik.gallery.mail.Mailer;
 
 /**
  * Studios create their own account: a 6-digit one-time code proves they own the email (WhatsApp once a sender is
- * connected), then the account is created, signed in, with one free event to try the product.
+ * connected), then the account is created, signed in, with one small free trial event. A studio name signs up
+ * once per city.
  * <ul>
  * <li>A code works for 10 minutes and for 5 tries; only its hash is stored.</li>
  * <li>One new code per address a minute and 5 an hour, so the form can't be used to flood someone's inbox.</li>
@@ -135,6 +136,16 @@ public class SignupService {
             throw ApiException.badRequest("WEAK_PASSWORD", "Choose a password of at least "
                     + com.mcreatik.gallery.auth.AccountController.MIN_PASSWORD + " characters");
         }
+        String city = s.city() == null ? "" : s.city().trim();
+        if (city.length() < 2 || city.length() > 80) {
+            throw ApiException.badRequest("INVALID_CITY", "Enter your city");
+        }
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM admin_users WHERE lower(trim(display_name)) = lower(?) AND lower(trim(city)) = lower(?))""",
+                Boolean.class, name, city))) {
+            throw ApiException.conflict("STUDIO_EXISTS", "\"" + name + "\" in " + city
+                    + " already has an account. Sign in with it, or contact McreatiK if yours is a different studio.");
+        }
         checkCode(verified, s.code());
         if (users.findByEmail(email).isPresent()) {
             throw ApiException.conflict("EMAIL_TAKEN", "This email already has an account. Sign in, or use \"Forgot password\".");
@@ -145,9 +156,9 @@ public class SignupService {
         AdminUser studio = new AdminUser(email, passwordEncoder.encode(s.password()), name, AdminRole.STUDIO);
         users.saveAndFlush(studio);
         jdbc.update("""
-                UPDATE admin_users SET whatsapp = ?, self_signup = true, plan = 'PER_EVENT', main_credits = ?
-                WHERE id = ?""", whatsapp, FREE_EVENTS, studio.getId());
-        notifyMcreatik(studio, whatsapp, s.city());
+                UPDATE admin_users SET whatsapp = ?, city = ?, self_signup = true, plan = 'PER_EVENT', trial_events = ?
+                WHERE id = ?""", whatsapp, city, FREE_EVENTS, studio.getId());
+        notifyMcreatik(studio, whatsapp, city);
         return studio;
     }
 
@@ -189,7 +200,7 @@ public class SignupService {
                 WhatsApp: %s
                 City: %s
 
-                They have %d free event to try it. Call or message them today.
+                They have %d free trial event (5 GB, open 14 days, no face search). Call or message them today.
                 """.formatted(studio.getDisplayName(), studio.getEmail(), whatsapp == null ? "not given" : whatsapp,
                 city == null || city.isBlank() ? "not given" : city.trim(), FREE_EVENTS);
         Thread.ofVirtual().name("signup-notice").start(() -> mailer.send(admin, "[New studio] " + studio.getDisplayName(), body));

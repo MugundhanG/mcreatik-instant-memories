@@ -130,6 +130,12 @@ public class EventService {
             event.setStorageQuotaGb(prices.includedStorageGb(type));
             event.setActiveUntil(request.eventDate().plusMonths(prices.activeMonths()));
         }
+        if ("TRIAL".equals(charge)) {
+            // A new studio's free event: enough to try it at one real event, not to run a business on.
+            LocalDate from = request.eventDate().isAfter(today()) ? request.eventDate() : today();
+            event.setStorageQuotaGb(BillingService.TRIAL_GB);
+            event.setActiveUntil(from.plusDays(BillingService.TRIAL_DAYS));
+        }
         if ("PLAN".equals(charge)) {
             // A storage plan: open as long as the plan is paid, storage counted for the whole studio.
             event.setStorageQuotaGb(0);
@@ -403,7 +409,7 @@ public class EventService {
                 admins.findById(e.getOwnerId()).map(AdminUser::getDisplayName).orElse(null),
                 branding.ofOwner(e.getOwnerId()), e.isLiveGalleryEnabled(), e.isClientGalleryEnabled(), e.getEventType(),
                 e.getActiveUntil(), e.getStorageQuotaGb(), billing.eventBytes(e.getId()), e.isStorageLocked(), e.isExpired(today()),
-                turnOnBlocked(e, true), turnOnBlocked(e, false), e.isWatermark());
+                turnOnBlocked(e, true), turnOnBlocked(e, false), e.isWatermark(), billing.trialLimits(e.getId()));
     }
 
     /** Guests and the couple see this when McreatiK has turned their gallery off. */

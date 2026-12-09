@@ -59,6 +59,16 @@ public class UploadService {
                 incomingBytes)) {
             return; // a storage plan: the studio's whole pool counts
         }
+        if (event.getEventType() != com.mcreatik.gallery.event.EventType.CLIENT && billing.trialLimits(event.getId())) {
+            // The free trial event stops at its 5 GB (plus a little room so the day's last photos still arrive).
+            long used = billing.eventBytes(event.getId());
+            long cap = (long) (com.mcreatik.gallery.billing.BillingService.TRIAL_GB * com.mcreatik.gallery.billing.BillingService.GB * 1.10);
+            if (used + incomingBytes > cap) {
+                throw ApiException.conflict("STORAGE_FULL", "Your free event's " + com.mcreatik.gallery.billing.BillingService.TRIAL_GB
+                        + " GB is full. Choose a monthly plan in the dashboard to keep uploading; nothing is lost.");
+            }
+            return;
+        }
         if (event.getEventType() != com.mcreatik.gallery.event.EventType.CLIENT || billing.freeAccount(event.getOwnerId())) {
             return;
         }

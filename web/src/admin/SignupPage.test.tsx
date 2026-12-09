@@ -32,6 +32,7 @@ async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Studio name'), 'Lens & Light')
   await user.type(screen.getByLabelText(/^Email/), 'hello@lens.test')
   await user.type(screen.getByLabelText(/WhatsApp number/), '98765 43210')
+  await user.type(screen.getByLabelText('City'), 'Chennai')
   await user.type(screen.getByLabelText(/^Password/), 'long-enough-123')
   await user.click(screen.getByRole('checkbox'))
 }
@@ -47,7 +48,7 @@ describe('Studio signup', () => {
     const calls = setUp((path) => path === '/api/auth/signup/code'
       ? json({ channel: 'EMAIL', sentTo: 'he•••@lens.test', expiresInSeconds: 600, resendInSeconds: 60 })
       : json({ token: 't', expiresAt: '2099-01-01T00:00:00Z', email: 'hello@lens.test', displayName: 'Lens & Light', role: 'STUDIO', mustChangePassword: false }, 201))
-    expect(await screen.findByText(/Your first event is free/)).toBeInTheDocument()
+    expect(await screen.findByText(/Try your first event free/)).toBeInTheDocument()
     await fillDetails(user)
     await user.click(screen.getByRole('button', { name: 'Send code' }))
     expect(await screen.findByText(/he•••@lens.test/)).toBeInTheDocument()
@@ -56,7 +57,7 @@ describe('Studio signup', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(await screen.findByText('Dashboard')).toBeInTheDocument()
     expect(calls.find((c) => c.path === '/api/auth/signup' && c.body.code)?.body).toMatchObject({
-      email: 'hello@lens.test', code: '123456', studioName: 'Lens & Light', whatsapp: '98765 43210',
+      email: 'hello@lens.test', code: '123456', studioName: 'Lens & Light', whatsapp: '98765 43210', city: 'Chennai',
     })
   })
 
@@ -66,6 +67,7 @@ describe('Studio signup', () => {
     await user.click(await screen.findByRole('button', { name: 'Send code' }))
     expect(screen.getByText("Enter your studio's name")).toBeInTheDocument()
     expect(screen.getByText('At least 10 characters')).toBeInTheDocument()
+    expect(screen.getByText('Enter your city')).toBeInTheDocument()
     expect(screen.getByText('Please agree to continue')).toBeInTheDocument()
     expect(calls.some((c) => c.path === '/api/auth/signup/code')).toBe(false)
   })
@@ -73,7 +75,7 @@ describe('Studio signup', () => {
   it('shows the server message when the email already has an account', async () => {
     const user = userEvent.setup()
     setUp(() => json({ code: 'EMAIL_TAKEN', message: 'This email already has an account. Sign in, or use "Forgot password".' }, 409))
-    await screen.findByText(/Your first event is free/)
+    await screen.findByText(/Try your first event free/)
     await fillDetails(user)
     await user.click(screen.getByRole('button', { name: 'Send code' }))
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('already has an account'))

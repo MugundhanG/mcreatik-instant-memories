@@ -184,6 +184,8 @@ export interface EventDetail {
   expired?: boolean
   /** The studio's logo on photos guests download and share (on by default). */
   watermark?: boolean
+  /** A new studio's free trial event (5 GB, open 14 days, no Find my photos) until the studio takes a plan. */
+  freeTrial?: boolean
 }
 
 /** The camera itself (its FTP session), apart from the laptop: UNKNOWN for an older uploader app. */
@@ -607,6 +609,8 @@ export interface BillingSummary {
   prices: Prices
   /** Client galleries paid for and not created yet. */
   clientCredits: number
+  /** Free trial events left (a new studio's one small free event). */
+  trialEvents?: number
 }
 
 export interface StudioBilling {

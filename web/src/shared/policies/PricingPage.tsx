@@ -166,6 +166,7 @@ export default function PricingPage() {
 
       <p className="mt-4">
         <a href="/admin/signup" className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-sm font-medium text-white" data-testid="start-free">Create a studio account: first event free</a>
+        <span className="mt-2 block text-xs text-muted">The free event holds 5 GB of photos (about 400) and stays open 14 days. No card or payment needed.</span>
       </p>
 
       {failed && <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Prices could not be loaded right now. Please refresh, or contact us.</p>}

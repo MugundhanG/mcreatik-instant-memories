@@ -43,6 +43,7 @@ export default function SignupPage() {
   const errors = {
     studioName: form.studioName.trim().length < 2 ? "Enter your studio's name" : null,
     email: emailError(form.email),
+    city: form.city.trim().length < 2 ? 'Enter your city' : null,
     whatsapp: whatsappError(form.whatsapp),
     password: form.password.length < MIN_PASSWORD ? `At least ${MIN_PASSWORD} characters` : null,
   }
@@ -78,7 +79,7 @@ export default function SignupPage() {
     try {
       auth.signIn(await adminApi.signup({
         email: form.email.trim(), code: code.trim(), studioName: form.studioName.trim(), password: form.password,
-        whatsapp: form.whatsapp.trim() || undefined, city: form.city.trim() || undefined,
+        whatsapp: form.whatsapp.trim() || undefined, city: form.city.trim(),
       }))
       navigate('/admin', { replace: true, state: { welcome: true } })
     } catch (err) {
@@ -93,7 +94,7 @@ export default function SignupPage() {
         <div className="text-center">
           <img src={mkLogo} alt="" className="mx-auto mb-3 h-12 w-auto" width={76} height={48} />
           <h1 className="font-display text-2xl font-semibold">Create your studio account</h1>
-          <p className="mt-1 text-sm text-muted">Live QR photo galleries for your events. {freeEvents === 1 ? 'Your first event is free.' : `${freeEvents} free events to start.`}</p>
+          <p className="mt-1 text-sm text-muted">Live QR photo galleries for your events. {freeEvents === 1 ? 'Try your first event free.' : `${freeEvents} free events to start.`}</p>
         </div>
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">{error}</p>}
 
@@ -111,9 +112,10 @@ export default function SignupPage() {
               <input className={inputClass} type="tel" autoComplete="tel" inputMode="tel" placeholder="98765 43210" value={form.whatsapp} onChange={set('whatsapp')} aria-invalid={!!show('whatsapp')} />
             </Field>
             <ErrorText>{show('whatsapp')}</ErrorText>
-            <Field label="City (optional)">
-              <input className={inputClass} autoComplete="address-level2" value={form.city} onChange={set('city')} />
+            <Field label="City">
+              <input className={inputClass} autoComplete="address-level2" value={form.city} onChange={set('city')} aria-invalid={!!show('city')} />
             </Field>
+            <ErrorText>{show('city')}</ErrorText>
             <Field label="Password">
               <PasswordInput className={inputClass} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} aria-invalid={!!show('password')} />
             </Field>

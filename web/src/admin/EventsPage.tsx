@@ -152,11 +152,16 @@ export default function EventsPage() {
       </div>
       {welcome && (
         <div role="status" data-testid="welcome" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <b>Welcome to McreatiK Instant Memories!</b> Your first event is free: press <b>New event</b> to create it, then install the uploader to connect your camera.
+          <b>Welcome to McreatiK Instant Memories!</b> Your first event is free (5 GB of photos, open 14 days): press <b>New event</b> to create it, then install the uploader to connect your camera.
           {' '}<Link to="/admin/docs" className="underline underline-offset-2">Read the studio guide</Link>
         </div>
       )}
-      {plan && !plan.free && !(welcome && billing && billing.mainCredits > 0) && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
+      {billing && (billing.trialEvents ?? 0) > 0 && !welcome && (
+        <div role="status" data-testid="trial-left" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          You have <b>1 free event</b> to try McreatiK: 5 GB of photos, open 14 days. Press <b>New event</b> to create it.
+        </div>
+      )}
+      {plan && !plan.free && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
       {billing && !billing.free && isPack(billing.plan) && <PlanBar billing={billing} onBuy={setBuying} />}
       {choosing && billing && plan && (
         <StoragePlanDialog billing={billing} status={plan} initialPlan={choosing.plan} onClose={() => setChoosing(null)} onPaid={() => {
