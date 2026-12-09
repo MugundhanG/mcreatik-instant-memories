@@ -30,7 +30,7 @@ import com.mcreatik.gallery.common.ApiException;
 @RequestMapping("/api/admin/account")
 public class AccountController {
 
-    static final int MIN_PASSWORD = 10;
+    public static final int MIN_PASSWORD = 10;
 
     private final AdminAccess access;
     private final PasswordEncoder passwordEncoder;

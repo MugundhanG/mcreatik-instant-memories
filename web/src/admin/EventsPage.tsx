@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { adminApi } from '../lib/api'
 import { formatCount, formatEventDate } from '../lib/format'
 import type { BillingSummary, EventSummary, PlanStatus, Purchase, StoragePlan } from '../lib/types'
@@ -129,6 +129,8 @@ export default function EventsPage() {
   const [billing, setBilling] = useState<BillingSummary | null>(null)
   const [buying, setBuying] = useState<Purchase | null>(null)
   const [plan, setPlan] = useState<PlanStatus | null>(null)
+  // Just signed up: say hello and point at the free event.
+  const welcome = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
   const [choosing, setChoosing] = useState<{ plan?: StoragePlan } | null>(null)
   const loadBilling = () => {
     adminApi.billing().then(setBilling).catch(() => {})
@@ -148,7 +150,13 @@ export default function EventsPage() {
           New event
         </Link>
       </div>
-      {plan && !plan.free && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
+      {welcome && (
+        <div role="status" data-testid="welcome" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <b>Welcome to McreatiK Instant Memories!</b> Your first event is free: press <b>New event</b> to create it, then install the uploader to connect your camera.
+          {' '}<Link to="/admin/docs" className="underline underline-offset-2">Read the studio guide</Link>
+        </div>
+      )}
+      {plan && !plan.free && !(welcome && billing && billing.mainCredits > 0) && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}
       {billing && !billing.free && isPack(billing.plan) && <PlanBar billing={billing} onBuy={setBuying} />}
       {choosing && billing && plan && (
         <StoragePlanDialog billing={billing} status={plan} initialPlan={choosing.plan} onClose={() => setChoosing(null)} onPaid={() => {

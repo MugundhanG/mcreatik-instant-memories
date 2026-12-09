@@ -131,7 +131,7 @@ class StoragePlansTest extends IntegrationTest {
         buy("{\"item\":\"PLAN\",\"plan\":\"STARTER\",\"quantity\":12,\"utr\":\"" + utr() + "\"}")
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.amount").value(9990));
         assertThat(paidUntil()).isEqualTo(today.plusMonths(13));
-        buy("{\"item\":\"PLAN\",\"plan\":\"STARTER\",\"quantity\":13,\"utr\":\"" + utr() + "\"}")
+        buy("{\"item\":\"PLAN\",\"plan\":\"STARTER\",\"quantity\":3,\"utr\":\"" + utr() + "\"}")
                 .andExpect(status().isBadRequest());
 
         String s = planStatus();

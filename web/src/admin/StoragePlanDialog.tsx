@@ -5,7 +5,8 @@ import { qrSvg } from '../shared/qr'
 import { formatGb, isStoragePlan, rupees, sizeLabel, STORAGE_PLAN_NAME, STORAGE_PLANS, storagePlanAmount, storagePlanGb, storagePlanPrice, upiLink } from './plans'
 import { Button, ErrorText, inputClass } from './ui'
 
-const MONTH_CHOICES = [1, 3, 6, 12]
+/** Plans are paid monthly or yearly (a year costs 10 months). */
+const MONTH_CHOICES = [1, 12]
 
 /**
  * Choose, renew or change a monthly storage plan: the plan, how many months (a year costs 10), then McreatiK's UPI QR
@@ -34,7 +35,7 @@ export function StoragePlanDialog({ billing, status, initialPlan, reason, onPaid
   const [held, setHeld] = useState(false)
 
   const full = storagePlanAmount(plan, plans, months)
-  const label = `${months} month${months === 1 ? '' : 's'} of ${STORAGE_PLAN_NAME[plan]}`
+  const label = `${STORAGE_PLAN_NAME[plan]} ${months === 12 ? 'yearly' : 'monthly'}`
   const link = billing.upiId && !quoteError ? upiLink(billing.upiId, billing.payeeName, amount, label) : null
 
   useEffect(() => {
@@ -101,12 +102,13 @@ export function StoragePlanDialog({ billing, status, initialPlan, reason, onPaid
           <p className="text-xs text-muted">You use {formatGb(status.usedBytes)} now{status.extraGb > 0 ? `, and McreatiK adds ${status.extraGb} GB to any plan` : ''}.</p>
 
           <div>
-            <p className="mb-1.5 text-sm font-medium">Pay for</p>
-            <div role="radiogroup" aria-label="Months" className="grid grid-cols-4 gap-1.5 text-sm">
+            <p className="mb-1.5 text-sm font-medium">Billing</p>
+            <div role="radiogroup" aria-label="Months" className="grid grid-cols-2 gap-1.5 text-sm">
               {MONTH_CHOICES.map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={months === m} onClick={() => setMonths(m)}
                   className={`rounded-lg border px-1 py-2 text-center ${months === m ? 'border-ink bg-stone-50 font-medium' : 'border-line hover:border-stone-400'}`}>
-                  {m === 12 ? '1 year' : `${m} month${m === 1 ? '' : 's'}`}
+                  {m === 12 ? 'Yearly' : 'Monthly'}
+                  <span className="block text-xs text-muted">{m === 12 ? `${rupees(storagePlanPrice(plan, plans) * 10)} a year` : `${rupees(storagePlanPrice(plan, plans))} a month`}</span>
                   {m === 12 && <span className="block text-[11px] font-medium text-emerald-700">2 months free</span>}
                 </button>
               ))}
@@ -118,7 +120,7 @@ export function StoragePlanDialog({ billing, status, initialPlan, reason, onPaid
           ) : (
             <div className="flex items-baseline justify-between rounded-xl bg-stone-50 p-3 text-sm">
               <span className="text-muted" data-testid="breakdown">
-                {rupees(storagePlanPrice(plan, plans))} × {months === 12 ? '10 (a year)' : months}
+                {months === 12 ? `${rupees(storagePlanPrice(plan, plans))} × 10 (2 months free)` : `${rupees(storagePlanPrice(plan, plans))} for 1 month`}
                 {amount < full && ` − ${rupees(full - amount)} left on your plan`}
               </span>
               <span className="text-xl font-semibold tabular-nums" data-testid="amount">{rupees(amount)}</span>

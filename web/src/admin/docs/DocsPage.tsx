@@ -301,7 +301,7 @@ export default function DocsPage() {
               <Markdown source={current.markdown} />
             </div>
             <p className="print-only mt-10 border-t border-line pt-3 text-xs text-muted">
-              {clientGuide ? `${brandName} · Live photos by McreatiK Instant Memories` : 'McreatiK Instant Memories'} · live.mcreatik.com
+              {clientGuide ? `${brandName} · Live photos by McreatiK Instant Memories` : 'McreatiK Instant Memories'} · im.mcreatik.com
             </p>
             <footer className="no-print mt-16 border-t border-line pt-6">
               <div className="grid gap-3 sm:grid-cols-2">

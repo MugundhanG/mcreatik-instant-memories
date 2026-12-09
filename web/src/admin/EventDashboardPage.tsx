@@ -357,7 +357,7 @@ export default function EventDashboardPage() {
             )}
             {superAdmin
               ? <Button variant="danger" onClick={deleteEvent}>Delete event now</Button>
-              : <p className="max-w-xs text-xs text-muted" data-testid="no-delete">Events can't be deleted. You can delete photos from the Photos tab, or ask McreatiK to remove the event.</p>}
+              : <p className="max-w-xs text-xs text-muted" data-testid="no-delete">Events can't be deleted; their photos can. Delete single photos in the Photos tab, or all of them in Overview → Gallery &amp; storage. The event stays in your list as a record.</p>}
           </div>
         </Card>
       </section>

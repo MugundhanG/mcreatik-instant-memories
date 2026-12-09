@@ -862,8 +862,8 @@ public class BillingService {
         if (a.free()) {
             throw ApiException.badRequest("NOT_NEEDED", "Your account has no storage limit");
         }
-        if (months < 1 || months > MAX_MONTHS_PER_PAYMENT) {
-            throw ApiException.badRequest("INVALID_MONTHS", "Pay for 1 to " + MAX_MONTHS_PER_PAYMENT + " months at a time");
+        if (months != 1 && months != 12) {
+            throw ApiException.badRequest("INVALID_MONTHS", "Plans are paid monthly or yearly");
         }
         StoragePlans plans = storagePlans();
         long used = studioBytes(studioId);

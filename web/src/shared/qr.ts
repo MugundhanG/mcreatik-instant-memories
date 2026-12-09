@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 
 /**
- * QR codes only ever contain public data: the gallery URL (e.g. https://live.mcreatik.com/e/arun-priya-7k3d) or a
+ * QR codes only ever contain public data: the gallery URL (e.g. https://im.mcreatik.com/e/arun-priya-7k3d) or a
  * UPI payment link (upi://pay?pa=…&am=…); no tokens, ids or anything else sensitive.
  */
 export function qrSvg(url: string): Promise<string> {

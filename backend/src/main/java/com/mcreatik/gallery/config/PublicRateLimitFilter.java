@@ -58,10 +58,11 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    /** Studio and client logins (and their "forgot password") share the strict brute-force limit. */
+    /** Studio and client logins, their "forgot password" and studio signup share the strict brute-force limit. */
     private static boolean isLogin(String path) {
         return path.equals("/api/auth/login") || path.equals("/api/client/auth/login")
-                || path.equals("/api/auth/forgot-password") || path.equals("/api/client/auth/forgot-password");
+                || path.equals("/api/auth/forgot-password") || path.equals("/api/client/auth/forgot-password")
+                || path.startsWith("/api/auth/signup/code") || (path.equals("/api/auth/signup"));
     }
 
     @Scheduled(fixedDelay = 300_000)

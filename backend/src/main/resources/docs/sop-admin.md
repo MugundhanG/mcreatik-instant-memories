@@ -21,7 +21,7 @@ This is the standard operating procedure for the **McreatiK super admin**: the p
 
 ## 1. Sign in
 
-1. Open **live.mcreatik.com/admin**.
+1. Open **im.mcreatik.com/admin**.
 2. Enter the McreatiK email and password and press **Sign in**.
 
 ![Staff sign-in page](images/s-login.webp)
@@ -44,10 +44,14 @@ As the super admin you see extra menu items that studios never see: **Studios**,
 
 ## 3. Add a studio
 
+Most studios now sign up themselves at **im.mcreatik.com/admin/signup** with an email code. Each one starts on the per-event plan with **one free event**, and you get an email "[New studio] name" with their email, WhatsApp number and city: call or message them the same day. Their first payment is held until you approve it (4.1), like any new studio. Signup codes: 10 minutes, 5 tries, one per minute and 5 an hour per email.
+
+To create a login for a studio yourself:
+
 1. Go to **Studios** and press **Add studio**.
 2. Fill in **Studio name** (shown on their dashboard) and **Login email**.
 3. Optional: **WhatsApp number**. It is only used to open the chat for you; it is not saved.
-4. Choose the **Plan**: Per event, a monthly pack, or Unlimited. It can be changed any time.
+4. Choose the **Plan**: Starter, Pro, Studio or Unlimited. It can be changed any time.
 5. Keep the generated **Temporary password**, or press **New** for another.
 6. Press **Create studio login**.
 
@@ -176,7 +180,7 @@ Have this ready on any event day:
 2. Deploy beta on VM #2 and open `beta.live.mcreatik.com` (look for the amber BETA badge).
 3. Test the change: sign in, create an event, copy a connection code (its server must be `api.beta…`), upload a photo, open the guest gallery on a phone, send a password reset (subject starts with `[BETA]`).
 4. Only when everything works, merge `beta` into `main`; wait for the `:latest` image and the live web deploy.
-5. Deploy production on VM #1, check `https://im-api.mcreatik.com/actuator/health` and `live.mcreatik.com`. If anything is wrong, run `deploy/oracle/rollback.sh`.
+5. Deploy production on VM #1, check `https://im-api.mcreatik.com/actuator/health` and `im.mcreatik.com`. If anything is wrong, run `deploy/oracle/rollback.sh`.
 6. Not during a live event. Details: [Deployment](/admin/docs/deployment).
 
 ## 10. Server-down runbook (event day)
@@ -187,9 +191,9 @@ Use this when a studio says the uploader shows **Reconnecting** or **Offline** a
 
 **1. Is it really the server?** (1 minute)
 
-1. Open `https://im-api.mcreatik.com/actuator/health` in a browser. The page must show `UP`. If UptimeRobot (see [Deployment](/admin/docs/deployment)) already alerted you, the monitors tell you which one failed: the health keyword, `live.mcreatik.com`, or the gallery link.
-2. `live.mcreatik.com` (the website) loads but the health URL doesn't: the backend is the problem. Steps 2 to 5.
-3. `live.mcreatik.com` doesn't load either: check Cloudflare (the web app is built and served there; see Deployment, "Deploying the web app").
+1. Open `https://im-api.mcreatik.com/actuator/health` in a browser. The page must show `UP`. If UptimeRobot (see [Deployment](/admin/docs/deployment)) already alerted you, the monitors tell you which one failed: the health keyword, `im.mcreatik.com`, or the gallery link.
+2. `im.mcreatik.com` (the website) loads but the health URL doesn't: the backend is the problem. Steps 2 to 5.
+3. `im.mcreatik.com` doesn't load either: check Cloudflare (the web app is built and served there; see Deployment, "Deploying the web app").
 
 **2. Look on the VM.** Connect with `ssh mcreatik-im`, then:
 

@@ -14,7 +14,7 @@ The full, current documentation (SOPs for every role, camera and uploader guides
 | App | Folder | Built with | Runs on |
 |---|---|---|---|
 | Backend API | [`backend/`](backend) | Java 21, Spring Boot 4, PostgreSQL, Flyway, Cloudflare R2 | Docker on the Oracle VM (im-api.mcreatik.com) |
-| Web app | [`web/`](web) | React 19, TypeScript, Vite, Tailwind 4 | Cloudflare Workers static assets (live.mcreatik.com) |
+| Web app | [`web/`](web) | React 19, TypeScript, Vite, Tailwind 4 | Cloudflare Workers static assets (im.mcreatik.com) |
 | Uploader | [`uploader/`](uploader) | Java Swing, SQLite queue, built-in FTP server | The photographer's Windows or Mac laptop (latest release 1.0.22) |
 
 The uploader connects with a **connection code** (`MCK1...`) copied from the event dashboard. There is no studio sign-in in the app. It also has [`deploy/oracle/`](deploy/oracle) (deploy, rollback, backup scripts) and [`scripts/`](scripts) (local run, event simulation).

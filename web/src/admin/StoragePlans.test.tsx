@@ -79,7 +79,7 @@ describe('Choosing a plan', () => {
     render(<StoragePlanDialog billing={{ ...billing, plan: 'PER_EVENT' }} status={status({ plan: 'PER_EVENT', storagePlan: false, usedBytes: 0 })} onPaid={onPaid} onClose={() => {}} />)
     expect(screen.getByRole('radio', { name: /Starter/ })).toHaveAttribute('aria-checked', 'true')
     await waitFor(() => expect(screen.getByTestId('amount')).toHaveTextContent('₹999'))
-    await user.click(screen.getByRole('radio', { name: /1 year/ }))
+    await user.click(screen.getByRole('radio', { name: /Yearly/ }))
     await waitFor(() => expect(screen.getByTestId('amount')).toHaveTextContent('₹9,990'))
     await user.click(screen.getByRole('radio', { name: /Studio/ }))
     await waitFor(() => expect(screen.getByTestId('amount')).toHaveTextContent('₹34,990'))

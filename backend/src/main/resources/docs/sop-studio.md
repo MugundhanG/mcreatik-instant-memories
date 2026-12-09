@@ -17,7 +17,11 @@ This is the standard operating procedure for a **photography studio** using Inst
 
 ## 1. First login
 
-1. Open **live.mcreatik.com/admin**, then sign in with the email and temporary password McreatiK sent you. The page checks the email and password as you fill them in.
+**New studio? Create your own account.** Open **im.mcreatik.com/admin/signup** (or press **Create a studio account** on the sign-in page or the pricing page). Enter your studio's name, email, WhatsApp number (optional, for event-day help), city (optional) and a password of at least 10 characters, tick the terms and press **Send code**. A 6-digit code arrives by email from connect@mcreatik.com (check spam if it doesn't); it works for 10 minutes. Type it and press **Create account**: you are signed in straight away. **Your first event is free**; after that, choose a monthly plan.
+
+If McreatiK created your login instead:
+
+1. Open **im.mcreatik.com/admin**, then sign in with the email and temporary password McreatiK sent you. The page checks the email and password as you fill them in.
 
 ![Staff sign-in page](images/s-login.webp)
 
@@ -88,7 +92,7 @@ Guests see your name, logo and Instagram on the gallery and on the printed QR po
 
 Renew at any point before step 3 and everything comes back at once, nothing lost.
 
-Current prices are always on [the pricing page](https://live.mcreatik.com/pricing).
+Current prices are always on [the pricing page](https://im.mcreatik.com/pricing).
 
 ### Add-on: Find my photos (face search)
 
@@ -127,7 +131,7 @@ Every photo a guest **downloads or shares** from the live gallery carries your s
 
 ### Pay for your plan
 
-Press **See plans** (or **Renew or change plan**) on the Events page. Choose **Starter**, **Pro** or **Studio** and how long: 1, 3 or 6 months, or a year (2 months free). Then pay:
+Press **See plans** (or **Renew or change plan**) on the Events page. Choose **Starter**, **Pro** or **Studio** and **Monthly** or **Yearly** (a year costs 10 months: 2 months free). Then pay:
 
 Pay with the **UPI QR**: scan it with GPay, PhonePe, Paytm or any UPI app (on a phone, tap **Pay with UPI app**), then type the **UTR** (the UPI transaction ID in your app) and press **I've paid**. Your first payment starts once McreatiK has confirmed it (usually within a few hours); after that, renewals are ready **at once** and McreatiK confirms them within a day. If a payment is not received, it is taken back and we contact you (see **Refunds** at the foot of the dashboard).
 
@@ -274,7 +278,7 @@ On a monthly plan the galleries stay open as long as you keep the plan (see 3.1 
 
 ![Couple tab: client login, album limit and the couple's picks](images/s-couple-full.webp)
 
-- **Same email, several events:** the same couple email can have a login on several events. The link is live.mcreatik.com/client/login?event=your-event-address. If they use the plain login page, they choose the event after signing in. A password reset covers all their logins.
+- **Same email, several events:** the same couple email can have a login on several events. The link is im.mcreatik.com/client/login?event=your-event-address. If they use the plain login page, they choose the event after signing in. A password reset covers all their logins.
 - **Send login again:** resends the login with a new temporary password.
 - **Turn off:** blocks the couple's login without deleting anything.
 - **Delete login:** removes it. Their picks are kept with the event.

@@ -24,7 +24,7 @@ McreatiK Instant Memories puts wedding photos on guests' phones within seconds o
 
 | App | Folder | Built with | Runs on |
 | --- | --- | --- | --- |
-| Web app | `web/` | React 19, TypeScript, Vite, Tailwind CSS 4, react-router | Cloudflare Workers static assets: live.mcreatik.com |
+| Web app | `web/` | React 19, TypeScript, Vite, Tailwind CSS 4, react-router | Cloudflare Workers static assets: im.mcreatik.com |
 | Backend API | `backend/` | Spring Boot 4.1, Java 21, JPA + JdbcTemplate, Flyway | Docker on the Oracle VM: im-api.mcreatik.com |
 | Uploader | `uploader/` | Java Swing, SQLite queue, built-in FTP server | The photographer's laptop |
 

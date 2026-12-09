@@ -21,7 +21,7 @@ class LiveStateTest {
     private EngineStatus engine(Connection c, QueueCounts counts, Instant onlineSince, Instant offlineSince, long speed,
                                 List<EngineStatus.ActiveUpload> active) {
         return new EngineStatus(c, c == Connection.BLOCKED ? "This uploader was removed from the event." : null,
-                "Kavin & Nila Wedding", "Camera 1", "https://live.mcreatik.com/e/x", "folder", counts, active, null,
+                "Kavin & Nila Wedding", "Camera 1", "https://im.mcreatik.com/e/x", "folder", counts, active, null,
                 onlineSince, offlineSince, speed, null, null, "LIVE", false, 0);
     }
 

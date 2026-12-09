@@ -75,6 +75,7 @@ erDiagram
 | `billing_settings` | One row of UPI details and every price (Main, Quick, the four packs and their extra-event prices, upgrade, storage per GB, free GB, client setup, active months, face search Main 999 / Quick 499) | V9, V18, V19, V20, V22, V27 |
 | `photo_faces` | The AWS Rekognition face ids of each guest photo (`photo_id`, `event_id`, `face_id`); both foreign keys `ON DELETE CASCADE`. Only ids are stored, never faces or selfies | V27 | `FaceIndexWorker`, `FaceSearchService` |
 | `guest_matches` | "Remember me": a random `id` the guest's phone keeps, `event_id` (cascade), `seed_face_ids` (the best 5 matches to the selfie) and `face_ids` (all matches) as text arrays, `checked_at` (photos indexed after it are "new"), `created_at`. Face ids only, never a selfie. Deleted by "Forget me", when the add-on is switched off, when the event or its photos are deleted (explicit, as an archived event keeps its row), and by the nightly check | V28 | `GuestMatchService`, `FaceSearchService` |
+| `signup_codes` | Studio signup one-time codes: `channel` (EMAIL / WHATSAPP), `destination` (email or E.164 phone), SHA-256 `code_hash`, `attempts` (5 max), `expires_at` (10 min), `used_at` (used, or replaced by a newer code). `admin_users` gains `whatsapp` and `self_signup` | V40 | `SignupService` |
 | `face_search_usage` | Searches per event and day (India time) for the daily cap | V27 | `FaceSearchService` | `BillingService` |
 
 ## What happens on delete

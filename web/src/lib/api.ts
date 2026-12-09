@@ -180,6 +180,12 @@ export const adminApi = {
     request<EventDetail>(`/api/admin/events/${eventId}/access`, { method: 'PATCH', body: json(access) }, true),
   login: (email: string, password: string) =>
     request<LoginResponse>('/api/auth/login', { method: 'POST', body: json({ email, password }) }),
+  /** Studio signup: which channels can carry the code (EMAIL now, WHATSAPP once connected) and the free events. */
+  signupOptions: () => request<{ channels: ('EMAIL' | 'WHATSAPP')[]; freeEvents: number }>('/api/auth/signup'),
+  sendSignupCode: (to: string, channel: 'EMAIL' | 'WHATSAPP' = 'EMAIL') =>
+    request<{ channel: string; sentTo: string; expiresInSeconds: number; resendInSeconds: number }>('/api/auth/signup/code', { method: 'POST', body: json({ to, channel }) }),
+  signup: (input: { email: string; code: string; studioName: string; password: string; whatsapp?: string; city?: string }) =>
+    request<LoginResponse>('/api/auth/signup', { method: 'POST', body: json(input) }),
   events: () => request<EventSummary[]>('/api/admin/events', {}, true),
   createEvent: (input: CreateEventInput) =>
     request<EventDetail>('/api/admin/events', { method: 'POST', body: json(input) }, true),

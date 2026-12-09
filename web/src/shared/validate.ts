@@ -20,3 +20,11 @@ export function phoneError(value: string): string | null {
   if (digits.startsWith('00')) digits = '+' + digits.slice(2)
   return /^\+?\d{8,15}$/.test(digits) ? null : 'Enter a phone number, e.g. 98765 43210 or +91 98765 43210'
 }
+
+/** Same rule as the server: a 10-digit Indian mobile (optionally 0 first), or an international number with +. */
+export function whatsappError(value: string): string | null {
+  const d = value.replace(/[\s()-]/g, '')
+  if (!d) return null
+  return /^0?[6-9]\d{9}$/.test(d) || /^\+[1-9]\d{7,14}$/.test(d) ? null : 'Enter a WhatsApp number, like 98765 43210'
+}
+

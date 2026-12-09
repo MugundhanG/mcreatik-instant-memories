@@ -47,7 +47,7 @@ function Plans({ plans, mainFace, quickFace }: { plans: StoragePlans; mainFace: 
         <li>Galleries stay open for guests and couples as long as you keep your plan. No closing dates per event.</li>
         <li>All your events share the plan's storage. Free space any time by deleting an old event's photos from your dashboard.</li>
         <li>A live event is never cut off: it may go a little past a full plan so the day finishes.</li>
-        <li>Pay monthly, or for a year and get 2 months free. Change plan any time: the days left on your current plan are credited.</li>
+        <li>Pay monthly, or yearly and get 2 months free. Change plan any time: the days left on your current plan are credited.</li>
       </ul>
 
       <h2 className="mt-8 text-lg font-semibold text-ink">Add-on</h2>
@@ -162,6 +162,10 @@ export default function PricingPage() {
       <p className="mt-6 text-[15px] leading-relaxed text-ink/85">
         {BUSINESS.product} gives photography studios a live QR photo gallery for each event, a private client portal and a
         desktop uploader for cameras. {p?.plans ? 'Studios take a monthly plan by the storage they need, with unlimited events.' : 'Studios pay per event (Main or Quick), or take a monthly pack.'}
+      </p>
+
+      <p className="mt-4">
+        <a href="/admin/signup" className="inline-flex h-11 items-center rounded-lg bg-ink px-5 text-sm font-medium text-white" data-testid="start-free">Create a studio account: first event free</a>
       </p>
 
       {failed && <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Prices could not be loaded right now. Please refresh, or contact us.</p>}

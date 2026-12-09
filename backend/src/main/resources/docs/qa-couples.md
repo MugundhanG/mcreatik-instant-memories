@@ -4,7 +4,7 @@ The couple gets a private login from their studio: one login per event, shared b
 
 | Question | Answer |
 | --- | --- |
-| Where do we log in? | Use the link your studio sent (it looks like live.mcreatik.com/client/login?event=your-event) with the email and temporary password. If you have more than one gallery, you choose which one after you log in. You choose your own password the first time. |
+| Where do we log in? | Use the link your studio sent (it looks like im.mcreatik.com/client/login?event=your-event) with the email and temporary password. If you have more than one gallery, you choose which one after you log in. You choose your own password the first time. |
 | Can we add it to our phone like an app? | Yes. In Chrome choose "Add to Home screen", or in Safari use Share → Add to Home Screen. It opens as "My Photos". |
 | We forgot our password. | Tap "Forgot password?" and enter your email. This works for all your galleries. You'll get a temporary password from connect@mcreatik.com that works for 30 minutes; check spam too. Your old password keeps working until you use the new one. |
 | Can both of us use it? | Yes, with the same login on as many phones as you like. Changing the password logs out every other device. |
