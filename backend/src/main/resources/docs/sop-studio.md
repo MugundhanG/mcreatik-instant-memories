@@ -17,7 +17,9 @@ This is the standard operating procedure for a **photography studio** using Inst
 
 ## 1. First login
 
-**New studio? Create your own account.** Open **im.mcreatik.com/admin/signup** (or press **Create a studio account** on the sign-in page or the pricing page). Enter your studio's name, email, WhatsApp number (optional, for event-day help), city and a password of at least 10 characters, tick the terms and press **Send code**. A 6-digit code arrives by email from connect@mcreatik.com (check spam if it doesn't); it works for 10 minutes. Type it and press **Create account**: you are signed in straight away. **Your first event is free** to try it: 5 GB of photos (about 400), open 14 days from the event date, without Find my photos. Choose a monthly plan at any time to keep that gallery open, add more photos and add Find my photos; nothing is lost. One studio name signs up once per city; if yours is taken by a different studio, contact McreatiK.
+**New studio? Create your own account.** Open **im.mcreatik.com/admin/signup** and press **Sign up with Google** (no code needed), or (or press **Create a studio account** on the sign-in page or the pricing page). Enter your studio's name, email, WhatsApp number (optional, for event-day help), city and a password of at least 10 characters, tick the terms and press **Send code**. A 6-digit code arrives by email from connect@mcreatik.com (check spam if it doesn't); it works for 10 minutes. Type it and press **Create account**: you are signed in straight away. **Your first event is free** to try it: 5 GB of photos (about 400), open 14 days from the event date, without Find my photos. Choose a monthly plan at any time to keep that gallery open, add more photos and add Find my photos; nothing is lost. One studio name signs up once per city; if yours is taken by a different studio, contact McreatiK.
+
+**Signing in:** with your email and password, or **Continue with Google** when your studio's email is a Google account. Untick **Keep me signed in on this device** on a shared computer: you are then signed out when the browser closes.
 
 If McreatiK created your login instead:
 

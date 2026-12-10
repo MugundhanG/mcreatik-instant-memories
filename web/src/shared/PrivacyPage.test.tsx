@@ -7,7 +7,7 @@ describe('Privacy page', () => {
     render(<PrivacyPage />)
     expect(screen.getByRole('heading', { name: 'Face search (optional)' })).toBeInTheDocument()
     const text = document.body.textContent ?? ''
-    expect(text).toMatch(/only at events where the studio has bought it/)
+    expect(text).toMatch(/only at events where the studio has switched it on/)
     expect(text).toMatch(/your choice/)
     expect(text).toMatch(/sent once, for that search/)
     expect(text).toMatch(/Our server does not save it or log it/)

@@ -6,7 +6,7 @@ import { adminApi, ApiError } from '../lib/api'
 import { auth } from './auth'
 import LoginPage from './LoginPage'
 
-vi.mock('../lib/api', async (orig) => ({ ...(await orig<typeof import('../lib/api')>()), adminApi: { login: vi.fn(), forgotPassword: vi.fn() } }))
+vi.mock('../lib/api', async (orig) => ({ ...(await orig<typeof import('../lib/api')>()), adminApi: { login: vi.fn(), forgotPassword: vi.fn(), googleSignIn: vi.fn(), authProviders: vi.fn(async () => ({ googleClientId: null })) } }))
 
 const renderPage = () => render(<MemoryRouter><LoginPage /></MemoryRouter>)
 

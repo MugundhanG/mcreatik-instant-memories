@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { PRIVACY_EMAIL } from './privacy'
 import { SiteFooter } from './SiteFooter'
 
-const UPDATED = '14 November 2026'
+const UPDATED = '10 December 2026'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
 
         <Section title="Face search (optional)">
           <p>
-            Some studios add <b>Find my photos</b> to an event. It is offered only at events where the studio has bought it, and it is
+            Some studios add <b>Find my photos</b> to an event. It is offered only at events where the studio has switched it on, and it is
             your choice: nothing happens unless you tap the button, read the notice and agree.
           </p>
           <ul className="list-disc space-y-1.5 pl-5">
@@ -62,6 +62,7 @@ export default function PrivacyPage() {
             <li>Full-quality originals are kept private. Only the couple and the studio can download them, after logging in, through private links that expire within 30 minutes.</li>
             <li>Everything travels over encrypted HTTPS connections. Photos are stored with Cloudflare and data with Supabase, which encrypt stored data.</li>
             <li>Passwords are stored only in scrambled (hashed) form. Changing a password logs out every other device.</li>
+            <li>Studios can sign in with Google. We then receive only the email address Google has verified, to find the studio's account; we never see the Google password.</li>
             <li>Each studio sees only its own events, and each couple sees only their own event.</li>
           </ul>
         </Section>
