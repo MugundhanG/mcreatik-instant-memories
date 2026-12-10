@@ -47,16 +47,16 @@ public class SignupController {
         return signup.sendCode(request.channel(), request.to());
     }
 
-    public record SignupRequest(OtpChannel channel, @NotBlank @Size(max = 320) String email, @NotBlank @Size(max = 12) String code,
+    public record SignupRequest(OtpChannel channel, @NotBlank @Size(max = 320) String email, @Size(max = 12) String code,
                                 @NotBlank @Size(max = 120) String studioName, @NotBlank @Size(max = 200) String password,
-                                @Size(max = 30) String whatsapp, @Size(max = 80) String city) {
+                                @Size(max = 30) String whatsapp, @Size(max = 80) String city, @Size(max = 4096) String googleCredential) {
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AuthController.LoginResponse create(@Valid @RequestBody SignupRequest r) {
         AdminUser studio = signup.create(new SignupService.NewStudio(r.channel(), r.email(), r.code(), r.studioName(),
-                r.password(), r.whatsapp(), r.city()));
+                r.password(), r.whatsapp(), r.city(), r.googleCredential()));
         JwtService.IssuedToken token = jwt.issue(studio);
         return new AuthController.LoginResponse(token.token(), token.expiresAt(), studio.getEmail(), studio.getDisplayName(),
                 studio.getRole(), false);

@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { adminApi, ApiError } from '../lib/api'
 import mkLogo from '../assets/mk-logo.webp'
 import { PasswordInput } from '../shared/PasswordInput'
 import { PolicyLinks } from '../shared/policies/PolicyLayout'
 import { emailError, whatsappError } from '../shared/validate'
+import { GoogleButton } from '../shared/GoogleButton'
 import { auth, useSession } from './auth'
 import { Button, ErrorText, Field, inputClass } from './ui'
 
@@ -19,7 +20,12 @@ type Form = { studioName: string; email: string; whatsapp: string; city: string;
 export default function SignupPage() {
   const session = useSession()
   const navigate = useNavigate()
-  const [form, setForm] = useState<Form>({ studioName: '', email: '', whatsapp: '', city: '', password: '' })
+  // Came from "Continue with Google" with a Gmail that has no studio yet: Google has checked the email, so no code.
+  const fromGoogle = (useLocation().state as { googleCredential?: string; email?: string } | null) ?? {}
+  const [google, setGoogle] = useState<{ credential: string; email: string } | null>(
+    fromGoogle.googleCredential ? { credential: fromGoogle.googleCredential, email: fromGoogle.email ?? '' } : null)
+  const [googleId, setGoogleId] = useState<string | null>(null)
+  const [form, setForm] = useState<Form>({ studioName: '', email: fromGoogle.email ?? '', whatsapp: '', city: '', password: '' })
   const [touched, setTouched] = useState(false)
   const [agree, setAgree] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -31,6 +37,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     adminApi.signupOptions().then((o) => setFreeEvents(o.freeEvents)).catch(() => {})
+    adminApi.authProviders().then((p) => setGoogleId(p.googleClientId)).catch(() => {})
   }, [])
   useEffect(() => {
     if (wait <= 0) return
@@ -54,6 +61,10 @@ export default function SignupPage() {
     e?.preventDefault()
     setTouched(true)
     if (Object.values(errors).some(Boolean) || !agree) return
+    if (google) {
+      await createAccount()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -74,11 +85,15 @@ export default function SignupPage() {
       setError('Enter the 6-digit code')
       return
     }
+    await createAccount()
+  }
+
+  const createAccount = async () => {
     setBusy(true)
     setError(null)
     try {
       auth.signIn(await adminApi.signup({
-        email: form.email.trim(), code: code.trim(), studioName: form.studioName.trim(), password: form.password,
+        email: form.email.trim(), ...(google ? { googleCredential: google.credential } : { code: code.trim() }), studioName: form.studioName.trim(), password: form.password,
         whatsapp: form.whatsapp.trim() || undefined, city: form.city.trim(),
       }))
       navigate('/admin', { replace: true, state: { welcome: true } })
@@ -100,12 +115,23 @@ export default function SignupPage() {
 
         {!sentTo ? (
           <form onSubmit={sendCode} noValidate className="space-y-3" aria-label="Your details">
+            {googleId && !google && (
+              <div className="pb-2">
+                <GoogleButton clientId={googleId} text="signup_with" onCredential={(credential) => {
+                  const email = googleEmail(credential)
+                  setGoogle({ credential, email })
+                  setForm((f) => ({ ...f, email }))
+                }} />
+                <div className="mt-4 flex items-center gap-3 text-[13px] text-muted"><span className="h-px flex-1 bg-line" />or with your email<span className="h-px flex-1 bg-line" /></div>
+              </div>
+            )}
+            {google && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900" data-testid="google-verified">Google has confirmed <b>{google.email}</b>: no code needed. Add your studio's details.</p>}
             <Field label="Studio name">
               <input className={inputClass} autoComplete="organization" value={form.studioName} onChange={set('studioName')} aria-invalid={!!show('studioName')} />
             </Field>
             <ErrorText>{show('studioName')}</ErrorText>
             <Field label="Email" hint="We send a code to check it's yours">
-              <input className={inputClass} type="email" autoComplete="email" inputMode="email" autoCapitalize="off" value={form.email} onChange={set('email')} aria-invalid={!!show('email')} />
+              <input className={inputClass} type="email" autoComplete="email" inputMode="email" autoCapitalize="off" value={form.email} onChange={set('email')} aria-invalid={!!show('email')} readOnly={!!google} />
             </Field>
             <ErrorText>{show('email')}</ErrorText>
             <Field label="WhatsApp number (optional)" hint="For event-day help from McreatiK">
@@ -125,7 +151,7 @@ export default function SignupPage() {
               <span className="text-muted">I agree to the <a href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2">terms</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">privacy notice</a>.</span>
             </label>
             {touched && !agree && <ErrorText>Please agree to continue</ErrorText>}
-            <Button type="submit" variant="primary" disabled={busy} className="w-full">{busy ? 'Sending code…' : 'Send code'}</Button>
+            <Button type="submit" variant="primary" disabled={busy} className="w-full">{busy ? (google ? 'Creating account…' : 'Sending code…') : google ? 'Create account' : 'Send code'}</Button>
           </form>
         ) : (
           <form onSubmit={create} noValidate className="space-y-4" aria-label="Enter the code">
@@ -150,4 +176,14 @@ export default function SignupPage() {
       </div>
     </main>
   )
+}
+
+/** The email inside a Google credential, to fill in the form (the server checks the token with Google). */
+function googleEmail(credential: string): string {
+  try {
+    const part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return (JSON.parse(atob(part)) as { email?: string }).email ?? ''
+  } catch {
+    return ''
+  }
 }

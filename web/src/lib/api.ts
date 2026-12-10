@@ -178,13 +178,17 @@ export const adminApi = {
   /** McreatiK only: turn the guests' gallery and the couple's gallery on or off. */
   setGalleryAccess: (eventId: string, access: { liveGallery?: boolean; clientGallery?: boolean }) =>
     request<EventDetail>(`/api/admin/events/${eventId}/access`, { method: 'PATCH', body: json(access) }, true),
+  /** Which extra sign-in buttons to show: the Google client ID, or null while Google sign-in is off. */
+  authProviders: () => request<{ googleClientId: string | null }>('/api/auth/providers'),
+  /** "Continue with Google": the Google credential (ID token) for an existing account. 404 NO_ACCOUNT: send to signup. */
+  googleSignIn: (credential: string) => request<LoginResponse>('/api/auth/google', { method: 'POST', body: json({ credential }) }),
   login: (email: string, password: string) =>
     request<LoginResponse>('/api/auth/login', { method: 'POST', body: json({ email, password }) }),
   /** Studio signup: which channels can carry the code (EMAIL now, WHATSAPP once connected) and the free events. */
   signupOptions: () => request<{ channels: ('EMAIL' | 'WHATSAPP')[]; freeEvents: number }>('/api/auth/signup'),
   sendSignupCode: (to: string, channel: 'EMAIL' | 'WHATSAPP' = 'EMAIL') =>
     request<{ channel: string; sentTo: string; expiresInSeconds: number; resendInSeconds: number }>('/api/auth/signup/code', { method: 'POST', body: json({ to, channel }) }),
-  signup: (input: { email: string; code: string; studioName: string; password: string; whatsapp?: string; city?: string }) =>
+  signup: (input: { email: string; code?: string; googleCredential?: string; studioName: string; password: string; whatsapp?: string; city?: string }) =>
     request<LoginResponse>('/api/auth/signup', { method: 'POST', body: json(input) }),
   events: () => request<EventSummary[]>('/api/admin/events', {}, true),
   createEvent: (input: CreateEventInput) =>

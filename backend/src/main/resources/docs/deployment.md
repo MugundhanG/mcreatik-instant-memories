@@ -255,6 +255,17 @@ One-time steps for the move, in this order:
 
 Studios and couples signed in on the old address sign in once more on the new one (logins are kept per address).
 
+### "Continue with Google" (one-time setup)
+
+The sign-in and signup pages show Google's button only while `GOOGLE_CLIENT_ID` is set. The client ID is public (it appears in the page); there is no secret to store.
+
+1. Open **console.cloud.google.com** → create a project (for example "McreatiK Instant Memories").
+2. **APIs & Services → OAuth consent screen**: User type **External**; app name "McreatiK Instant Memories"; support email connect@mcreatik.com; app domain `https://im.mcreatik.com`, privacy `https://im.mcreatik.com/privacy`, terms `https://im.mcreatik.com/terms`; authorised domain `mcreatik.com`. Scopes: only the defaults (email, profile, openid). **Publish app** (no Google review is needed for these scopes).
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → type **Web application**. **Authorised JavaScript origins:** `https://im.mcreatik.com` (and `https://beta.live.mcreatik.com` for beta). No redirect URIs are needed.
+4. Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) into `~/mcreatik-gallery/gallery.env` as `GOOGLE_CLIENT_ID=...` and redeploy the backend. The button appears on the next page load.
+
+The server checks every Google sign-in with Google (`oauth2.googleapis.com/tokeninfo`): the token must be for this client ID and its email verified. A Google email with no studio account is sent to signup with the email filled in and no code needed. The web app's security headers allow `accounts.google.com/gsi` for the button.
+
 ## Configuration
 
 Values live only in `~/mcreatik-gallery/gallery.env` on the VM; the names are in `deploy/oracle/gallery.env.example` (beta: `gallery.env.beta.example`).

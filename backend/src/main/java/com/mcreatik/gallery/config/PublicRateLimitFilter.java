@@ -62,7 +62,7 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
     private static boolean isLogin(String path) {
         return path.equals("/api/auth/login") || path.equals("/api/client/auth/login")
                 || path.equals("/api/auth/forgot-password") || path.equals("/api/client/auth/forgot-password")
-                || path.startsWith("/api/auth/signup/code") || (path.equals("/api/auth/signup"));
+                || path.startsWith("/api/auth/signup/code") || path.equals("/api/auth/signup") || path.equals("/api/auth/google");
     }
 
     @Scheduled(fixedDelay = 300_000)

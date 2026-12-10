@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mcreatik.gallery.auth.AdminRole;
 import com.mcreatik.gallery.auth.AdminUser;
 import com.mcreatik.gallery.auth.AdminUserRepository;
+import com.mcreatik.gallery.auth.google.GoogleTokens;
 import com.mcreatik.gallery.common.ApiException;
 import com.mcreatik.gallery.common.Tokens;
 import com.mcreatik.gallery.config.GalleryProperties;
@@ -54,9 +55,11 @@ public class SignupService {
     private final Map<OtpChannel, OtpSender> senders;
     private final Mailer mailer;
     private final GalleryProperties properties;
+    private final GoogleTokens google;
 
     public SignupService(JdbcTemplate jdbc, AdminUserRepository users, PasswordEncoder passwordEncoder,
-                         List<OtpSender> senders, Mailer mailer, GalleryProperties properties) {
+                         List<OtpSender> senders, Mailer mailer, GalleryProperties properties, GoogleTokens google) {
+        this.google = google;
         this.jdbc = jdbc;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
@@ -108,8 +111,12 @@ public class SignupService {
         return new CodeSent(ch, mask(ch, to), (int) VALID_FOR.getSeconds(), (int) RESEND_AFTER.getSeconds());
     }
 
+    /** {@code googleCredential}: a Google sign-in token for this email, used instead of the emailed code. */
     public record NewStudio(OtpChannel channel, String email, String code, String studioName, String password,
-                            String whatsapp, String city) {
+                            String whatsapp, String city, String googleCredential) {
+        public NewStudio(OtpChannel channel, String email, String code, String studioName, String password, String whatsapp, String city) {
+            this(channel, email, code, studioName, password, whatsapp, city, null);
+        }
     }
 
     /**
@@ -146,7 +153,14 @@ public class SignupService {
             throw ApiException.conflict("STUDIO_EXISTS", "\"" + name + "\" in " + city
                     + " already has an account. Sign in with it, or contact McreatiK if yours is a different studio.");
         }
-        checkCode(verified, s.code());
+        if (s.googleCredential() != null && !s.googleCredential().isBlank()) {
+            // Google has already verified this email: no code needed.
+            if (!google.verifiedEmail(s.googleCredential()).map(email::equals).orElse(false)) {
+                throw ApiException.badRequest("GOOGLE_INVALID", "Google sign-in didn't match this email. Please try again, or use the email code.");
+            }
+        } else {
+            checkCode(verified, s.code());
+        }
         if (users.findByEmail(email).isPresent()) {
             throw ApiException.conflict("EMAIL_TAKEN", "This email already has an account. Sign in, or use \"Forgot password\".");
         }
