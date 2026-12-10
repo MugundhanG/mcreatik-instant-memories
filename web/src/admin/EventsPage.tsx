@@ -156,7 +156,7 @@ export default function EventsPage() {
       )}
       {billing && (billing.trialEvents ?? 0) > 0 && !welcome && (
         <div role="status" data-testid="trial-left" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          You have <b>1 free event</b> to try McreatiK: 5 GB of photos, open 14 days. Press <b>New event</b> to create it.
+          You have <b>1 free event</b> to try Instant Memories: 5 GB of photos, open 14 days. Press <b>New event</b> to create it.
         </div>
       )}
       {plan && !plan.free && <StoragePlanBar status={plan} onChoose={(p) => setChoosing({ plan: p })} />}

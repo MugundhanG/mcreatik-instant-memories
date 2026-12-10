@@ -86,7 +86,7 @@ export default function LoginPage() {
           Forgot password?
         </button>
         <p className="border-t border-line pt-4 text-center text-sm text-muted">
-          New to McreatiK? <Link to="/admin/signup" className="font-medium text-ink underline underline-offset-2">Create a studio account</Link>
+          New to Instant Memories? <Link to="/admin/signup" className="font-medium text-ink underline underline-offset-2">Create a studio account</Link>
         </p>
         <PolicyLinks />
       </form>
