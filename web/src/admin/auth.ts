@@ -19,9 +19,22 @@ export interface Session {
 const listeners = new Set<() => void>()
 let current: Session | null = read()
 
+/**
+ * "Keep me signed in": the session is kept in localStorage (stays after the browser closes). Unticked, it goes to
+ * sessionStorage and ends with the browser window.
+ */
+let remember = true
+
+function store(): Storage {
+  return remember ? localStorage : sessionStorage
+}
+
 function read(): Session | null {
   try {
-    const raw = localStorage.getItem(KEY)
+    const kept = localStorage.getItem(KEY)
+    const tab = kept ? null : sessionStorage.getItem(KEY)
+    if (tab) remember = false
+    const raw = kept ?? tab
     if (!raw) return null
     const session = JSON.parse(raw) as Session
     return Date.parse(session.expiresAt) > Date.now() ? session : null
@@ -35,8 +48,13 @@ function set(session: Session | null) {
   if (session) startKeeper()
   else stopKeeper()
   try {
-    if (session) localStorage.setItem(KEY, JSON.stringify(session))
-    else localStorage.removeItem(KEY)
+    if (session) {
+      store().setItem(KEY, JSON.stringify(session))
+      ;(remember ? sessionStorage : localStorage).removeItem(KEY)
+    } else {
+      localStorage.removeItem(KEY)
+      sessionStorage.removeItem(KEY)
+    }
   } catch {
     // storage unavailable (private mode): session lives in memory only
   }
@@ -44,8 +62,11 @@ function set(session: Session | null) {
 }
 
 export const auth = {
-  signIn: (r: LoginResponse) =>
-    set({ token: r.token, expiresAt: r.expiresAt, issuedAt: Date.now(), email: r.email, displayName: r.displayName, role: r.role, mustChangePassword: r.mustChangePassword }),
+  /** {@code keep}: "Keep me signed in on this device" (default yes). */
+  signIn: (r: LoginResponse, keep = true) => {
+    remember = keep
+    set({ token: r.token, expiresAt: r.expiresAt, issuedAt: Date.now(), email: r.email, displayName: r.displayName, role: r.role, mustChangePassword: r.mustChangePassword })
+  },
   /** Account details changed (refreshed from the server, password changed). */
   update: (patch: Partial<Session>) => current && set({ ...current, ...patch }),
   signOut: () => set(null),
