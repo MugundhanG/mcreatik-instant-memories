@@ -11,7 +11,7 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <jackson.version>3.2.4</jackson.version>
+    <jackson.version>3.3.0</jackson.version>
     <sqlite.version>3.54.1.0</sqlite.version>
     <junit.version>5.14.4</junit.version>
     <assertj.version>3.27.7</assertj.version>
@@ -21,7 +21,7 @@
     <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
     <metadata-extractor.version>2.22.0</metadata-extractor.version>
     <!-- Modern look for the Swing window (and the Inter font, the same as the web dashboard) -->
-    <flatlaf.version>3.5.4</flatlaf.version>
+    <flatlaf.version>3.8</flatlaf.version>
   </properties>
 
   <dependencyManagement>
@@ -51,7 +51,7 @@
     <dependency>
       <groupId>com.formdev</groupId>
       <artifactId>flatlaf-fonts-inter</artifactId>
-      <version>4.0</version>
+      <version>4.1</version>
     </dependency>
     <dependency>
       <groupId>tools.jackson.core</groupId>
