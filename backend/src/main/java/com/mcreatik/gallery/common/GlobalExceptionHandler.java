@@ -46,6 +46,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse("NOT_FOUND", "Not found"));
     }
 
+    /**
+     * The client went away (a guest closed the live gallery, a phone lost signal) while we were still writing to it,
+     * usually a live-gallery stream. Nothing is wrong and nobody is left to answer: no error log, no body.
+     */
+    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
+    void clientGone(Exception e) {
+        log.debug("Client disconnected: {}", e.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
         // Spring's own request errors (wrong method, wrong Content-Type, a missing upload part...) already know their
