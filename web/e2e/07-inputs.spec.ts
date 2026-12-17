@@ -31,11 +31,10 @@ test.describe('Input handling', () => {
     }
   })
 
-  // BUG-L2: a body that is not JSON (Content-Type text/plain) answers 500 instead of 415.
-  test.fail('a non-JSON content type is refused with a 4xx', async () => {
+  test('a non-JSON content type is refused with 415, not a server error', async () => {
     const s = await createStudio('PRO')
     const r = await s.api.post('/api/admin/events', { data: 'x', headers: { 'Content-Type': 'text/plain' } })
-    expect(r.status()).toBeLessThan(500)
+    expect(r.status()).toBe(415)
   })
 
   test('the signup form rejects bad input before sending anything', async ({ page }) => {

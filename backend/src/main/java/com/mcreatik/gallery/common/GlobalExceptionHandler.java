@@ -48,6 +48,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+        // Spring's own request errors (wrong method, wrong Content-Type, a missing upload part...) already know their
+        // 4xx status: the caller sent something wrong, so answer with it instead of a 500 and an error log.
+        if (e instanceof org.springframework.web.ErrorResponse spring && spring.getStatusCode().is4xxClientError()) {
+            HttpStatus status = HttpStatus.resolve(spring.getStatusCode().value());
+            return ResponseEntity.status(spring.getStatusCode())
+                    .body(new ErrorResponse(status == null ? "BAD_REQUEST" : status.name(),
+                            status == null ? "Bad request" : status.getReasonPhrase()));
+        }
         log.error("Unhandled error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("INTERNAL_ERROR", "Something went wrong"));
