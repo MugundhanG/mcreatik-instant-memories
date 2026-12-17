@@ -20,6 +20,8 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // Browser end-to-end tests run with Playwright (npm run e2e), not Vitest.
+    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     css: false,
   },
 }))
