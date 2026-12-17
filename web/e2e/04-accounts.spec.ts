@@ -4,8 +4,6 @@ import { ADMIN, createStudio, latestMail, signInBrowser, unique } from './suppor
 // Business risk #4: studios who can't get in are lost signups.
 test.describe('Accounts', () => {
   test('a studio signs up with an emailed code and lands on its dashboard with a free event @mobile', async ({ page }) => {
-    // BUG-L1 (Low): the welcome note never shows; the page's "already signed in" redirect drops the welcome flag.
-    test.fail()
     const email = `${unique('signup').toLowerCase()}@e2e.local`
     await page.goto('/admin/signup')
     await page.getByLabel('Studio name').fill(unique('Lens'))
