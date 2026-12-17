@@ -90,6 +90,8 @@ public final class EventDtos {
 
     public record PublicEvent(String name, String slug, LocalDate eventDate, EventStatus status, boolean live,
                               String coverUrl, long photoCount, StudioBranding.Brand brand,
-                              boolean faceSearch, boolean privateGallery, boolean watermark) {
+                              boolean faceSearch, boolean privateGallery, boolean watermark,
+                              /** The cover's small version: shown at once, while the full cover loads over it. */
+                              String coverThumbnailUrl) {
     }
 }

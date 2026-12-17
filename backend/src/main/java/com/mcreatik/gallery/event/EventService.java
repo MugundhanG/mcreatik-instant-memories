@@ -394,10 +394,11 @@ public class EventService {
     @Transactional(readOnly = true)
     public EventDtos.PublicEvent toPublic(Event event) {
         long count = photos.countVisible(event.getId());
+        Photo cover = event.getCoverPhotoId() == null ? null : photos.findById(event.getCoverPhotoId()).orElse(null);
         return new EventDtos.PublicEvent(event.getName(), event.getSlug(), event.getEventDate(), event.getStatus(),
-                event.getStatus() == EventStatus.LIVE, coverUrl(event), count,
+                event.getStatus() == EventStatus.LIVE, url(cover, Photo::getOptimizedStorageKey), count,
                 branding.ofOwner(event.getOwnerId()), faces.searchable(event), faces.isPrivate(event),
-                event.isWatermark());
+                event.isWatermark(), url(cover, Photo::getThumbnailStorageKey));
     }
 
     // ---- helpers ----
@@ -500,6 +501,10 @@ public class EventService {
             return null;
         }
         return photos.findById(e.getCoverPhotoId()).map(Photo::getOptimizedStorageKey).map(photoMapper::url).orElse(null);
+    }
+
+    private String url(Photo photo, java.util.function.Function<Photo, String> key) {
+        return photo == null ? null : java.util.Optional.ofNullable(key.apply(photo)).map(photoMapper::url).orElse(null);
     }
 
     private String uniqueSlug(String name) {

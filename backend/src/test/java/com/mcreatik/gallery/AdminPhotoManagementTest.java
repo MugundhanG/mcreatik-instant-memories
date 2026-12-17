@@ -89,13 +89,18 @@ class AdminPhotoManagementTest extends IntegrationTest {
         mvc.perform(patch("/api/admin/events/" + eventId(event)).header("Authorization", bearer(adminToken()))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"coverPhotoId\":\"" + b1 + "\"}"))
                 .andExpect(status().isOk());
+        // Guests get the cover and its small version, which is on screen while the full one loads.
+        mvc.perform(get("/api/public/events/" + slug(event)))
+                .andExpect(jsonPath("$.coverUrl").value(org.hamcrest.Matchers.containsString("/web/")))
+                .andExpect(jsonPath("$.coverThumbnailUrl").value(org.hamcrest.Matchers.containsString("/thumb/")));
 
         patchPhoto(b1, "{\"hidden\":true}");
         List<String> guest = JsonPath.read(publicPhotos(slug(event)), "$.photos[*].id");
         assertThat(guest).containsExactly(a2, a1);
         mvc.perform(get("/api/public/events/" + slug(event)))
                 .andExpect(jsonPath("$.photoCount").value(2))
-                .andExpect(jsonPath("$.coverUrl").doesNotExist());
+                .andExpect(jsonPath("$.coverUrl").doesNotExist())
+                .andExpect(jsonPath("$.coverThumbnailUrl").doesNotExist());
         // Still in the dashboard, marked hidden.
         assertThat(ids("?hidden=true")).containsExactly(b1);
         mvc.perform(get("/api/admin/events/" + eventId(event) + "/stats").header("Authorization", bearer(adminToken())))

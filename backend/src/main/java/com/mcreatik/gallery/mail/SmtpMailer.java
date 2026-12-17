@@ -23,6 +23,8 @@ public class SmtpMailer implements Mailer {
     private final JavaMailSenderImpl sender;
     private final String from;
     private final String subjectPrefix;
+    /** Local development and end-to-end tests only: with no mail server, emails are written here as text files. */
+    private java.nio.file.Path outbox;
 
     public SmtpMailer(@Value("${gallery.mail.host:}") String host, @Value("${gallery.mail.port:587}") int port,
                       @Value("${gallery.mail.username:}") String username, @Value("${gallery.mail.password:}") String password,
@@ -62,9 +64,34 @@ public class SmtpMailer implements Mailer {
         return p.stripLeading() + subject;
     }
 
+    /** Set by Spring from {@code gallery.mail.outbox-dir} (env {@code MAIL_OUTBOX_DIR}); empty in production. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setOutbox(@Value("${gallery.mail.outbox-dir:}") String dir) {
+        this.outbox = StringUtils.hasText(dir) ? java.nio.file.Path.of(dir) : null;
+    }
+
+    /** No mail server but an outbox folder: write the email there instead (never in production, where MAIL_HOST is set). */
+    private boolean toOutbox(String to, String subject, String body) {
+        if (outbox == null) {
+            return false;
+        }
+        try {
+            java.nio.file.Files.createDirectories(outbox);
+            String name = System.currentTimeMillis() + "-" + System.nanoTime() + "-" + to.replaceAll("[^A-Za-z0-9@._-]", "_") + ".txt";
+            java.nio.file.Files.writeString(outbox.resolve(name), "To: " + to + "\nSubject: " + subject + "\n\n" + body);
+            return true;
+        } catch (java.io.IOException e) {
+            log.error("Could not write \"{}\" to the outbox: {}", subject, e.toString());
+            return false;
+        }
+    }
+
     @Override
     public boolean send(String to, String subject, String text, String html) {
         subject = withPrefix(subjectPrefix, subject);
+        if (sender == null && toOutbox(to, subject, text)) {
+            return true;
+        }
         if (sender == null) {
             log.warn("Email is not set up (MAIL_HOST is empty): could not send \"{}\"", subject);
             return false;
@@ -87,6 +114,9 @@ public class SmtpMailer implements Mailer {
     @Override
     public boolean send(String to, String subject, String body) {
         subject = withPrefix(subjectPrefix, subject);
+        if (sender == null && toOutbox(to, subject, body)) {
+            return true;
+        }
         if (sender == null) {
             log.warn("Email is not set up (MAIL_HOST is empty): could not send \"{}\"", subject);
             return false;

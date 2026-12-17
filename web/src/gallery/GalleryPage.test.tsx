@@ -268,6 +268,30 @@ describe('Live gallery', () => {
     expect(screen.getByTestId('gallery-cover')).toHaveAttribute('src', photo(2).webUrl)
   })
 
+  it('shows the cover\'s small version at once, under the full one that is still loading', async () => {
+    mockFetch({
+      [base]: () => ({ ...liveEvent, coverUrl: 'https://cdn.test/web/c.jpg', coverThumbnailUrl: 'https://cdn.test/thumb/c.jpg' }),
+      [`${base}/photos`]: () => ({ photos: [photo(2)], nextCursor: null }),
+    })
+    const { container } = renderGallery()
+    const full = await screen.findByTestId('gallery-cover')
+    expect(full).toHaveAttribute('src', 'https://cdn.test/web/c.jpg')
+    const small = container.querySelector('header img[aria-hidden="true"]')
+    expect(small).toHaveAttribute('src', 'https://cdn.test/thumb/c.jpg')
+    // Underneath: the full cover paints over it when it arrives.
+    expect(small!.compareDocumentPosition(full) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('without a chosen cover, uses the newest photo\'s small version under it', async () => {
+    mockFetch({
+      [base]: () => liveEvent,
+      [`${base}/photos`]: () => ({ photos: [photo(2), photo(1)], nextCursor: null }),
+    })
+    const { container } = renderGallery()
+    await screen.findByTestId('gallery-cover')
+    expect(container.querySelector('header img[aria-hidden="true"]')).toHaveAttribute('src', photo(2).thumbnailUrl)
+  })
+
   it('shows Completed with a tick instead of the live indicator after the event', async () => {
     mockFetch({
       [base]: () => ({ ...liveEvent, status: 'COMPLETED', live: false }),

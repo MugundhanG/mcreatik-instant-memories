@@ -34,7 +34,7 @@ function RequireSession() {
     if (!token) return
     adminApi.account().then((a) => auth.update(a)).catch(() => {})
   }, [token])
-  if (!session) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  if (!session) return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />
   // A studio with a temporary password chooses its own before anything else.
   if (session.mustChangePassword && location.pathname !== '/admin/account') return <Navigate to="/admin/account" replace />
   return <Outlet />

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { adminApi, ApiError } from '../lib/api'
 import mkLogo from '../assets/mk-logo.webp'
@@ -19,6 +20,7 @@ type Form = { studioName: string; email: string; whatsapp: string; city: string;
  */
 export default function SignupPage() {
   const session = useSession()
+  const [created, setCreated] = useState(false)
   const navigate = useNavigate()
   // Came from "Continue with Google" with a Gmail that has no studio yet: Google has checked the email, so no code.
   const fromGoogle = (useLocation().state as { googleCredential?: string; email?: string } | null) ?? {}
@@ -45,7 +47,9 @@ export default function SignupPage() {
     return () => clearTimeout(t)
   }, [wait])
 
-  if (session) return <Navigate to="/admin" replace />
+  // Signing in re-renders this page with a session before createAccount's own navigate runs, so this redirect is
+  // the one that happens: it must carry the welcome note for an account made here.
+  if (session) return <Navigate to="/admin" replace state={created ? { welcome: true } : undefined} />
 
   const errors = {
     studioName: form.studioName.trim().length < 2 ? "Enter your studio's name" : null,
@@ -92,10 +96,13 @@ export default function SignupPage() {
     setBusy(true)
     setError(null)
     try {
-      auth.signIn(await adminApi.signup({
+      const account = await adminApi.signup({
         email: form.email.trim(), ...(google ? { googleCredential: google.credential } : { code: code.trim() }), studioName: form.studioName.trim(), password: form.password,
         whatsapp: form.whatsapp.trim() || undefined, city: form.city.trim(),
-      }))
+      })
+      // Committed before signIn, whose re-render runs the redirect above.
+      flushSync(() => setCreated(true))
+      auth.signIn(account)
       navigate('/admin', { replace: true, state: { welcome: true } })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Cannot reach the server')
