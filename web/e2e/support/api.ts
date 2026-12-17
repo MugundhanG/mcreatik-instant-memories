@@ -111,7 +111,8 @@ export async function waitForGallery(slug: string, n: number, timeoutMs = 45_000
     if (r.ok()) {
       const body = await r.json()
       const count = (body.photos ?? body.items ?? []).length
-      if (count >= n) return body
+      // The first page holds up to 40: past that, it's enough that the page is full.
+      if (count >= Math.min(n, 40)) return body
     }
     if (Date.now() > end) throw new Error(`Gallery ${slug} did not reach ${n} photos`)
     await new Promise((res) => setTimeout(res, 500))
@@ -145,4 +146,25 @@ export async function latestMail(to: string, timeoutMs = 10_000): Promise<{ subj
 /** Direct database access to the LOCAL test database, only to move time (plan end dates). */
 export function sql(statement: string) {
   return execFileSync('su', ['postgres', '-c', `psql -d mcreatik -tAc "${statement.replace(/"/g, '\\"')}"`]).toString().trim()
+}
+
+/** The studio dashboard's own upload (edited photos for the couple's gallery): the browser makes the web version. */
+export async function uploadToCoupleGallery(studio: { api: APIRequestContext }, eventId: string, bytes: Buffer, name = `FINAL_${randomUUID().slice(0, 6)}.jpg`) {
+  // 1. Ask where to put the original, 2. PUT it straight to storage, 3. send the gallery versions.
+  const checksum = createHash('sha256').update(bytes).digest('hex')
+  const session = await ok<{ upload?: { url: string; headers?: Record<string, string> } }>(studio.api.post(`/api/admin/events/${eventId}/original-uploads`, {
+    data: { fileName: name, fileSize: bytes.length, mimeType: 'image/jpeg', checksumSha256: checksum, gallery: 'CLIENT' },
+  }))
+  if (session.upload) {
+    const put = await (await client()).put(session.upload.url, { data: bytes, headers: { 'Content-Type': 'image/jpeg', ...(session.upload.headers ?? {}) } })
+    if (!put.ok()) throw new Error(`PUT ${session.upload.url} → ${put.status()}`)
+  }
+  return ok(studio.api.post(`/api/admin/events/${eventId}/photos`, {
+    multipart: {
+      web: { name, mimeType: 'image/jpeg', buffer: bytes },
+      thumbnail: { name, mimeType: 'image/jpeg', buffer: bytes },
+      fileName: name, fileSize: String(bytes.length), mimeType: 'image/jpeg',
+      checksumSha256: createHash('sha256').update(bytes).digest('hex'), width: '800', height: '533', gallery: 'CLIENT', original: 'true',
+    },
+  }))
 }

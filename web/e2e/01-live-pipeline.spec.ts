@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/test'
 import { client, createEvent, createStudio, createUploader, ok, photo, uploadPhoto, waitForGallery } from './support/api'
 
 // Business risk #1: a camera's photos reach the guests' live gallery, quickly and exactly once.

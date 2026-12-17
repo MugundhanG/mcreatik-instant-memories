@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './support/test'
 import { client, createEvent, createStudio, createUploader, ok, photo, signInBrowser, uploadPhoto, waitForGallery } from './support/api'
 
 // Business risk #2: one studio must never see or change another studio's events, photos, people or money.
