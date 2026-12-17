@@ -95,8 +95,6 @@ test.describe('Accounts', () => {
   })
 
   test('after signing in, the studio returns to the page it asked for', async ({ page }) => {
-    // BUG-M1 (Medium): the studio lands on Events instead; the "already signed in" redirect wins over the return path.
-    test.fail()
     const s = await createStudio('PRO')
     await page.goto('/admin/install')
     await expect(page).toHaveURL(/\/admin\/login/)
