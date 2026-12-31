@@ -99,7 +99,8 @@ public final class UploaderWindow implements AppContext.Actions {
         sidebar.footer().add(foot, BorderLayout.CENTER);
         sidebar.select(visible);
 
-        header = new HeaderBar(UiTheme.logo(30));
+        header = new HeaderBar(UiTheme.logo(30), () -> show(com.mcreatik.uploader.ui.pages.AboutPage.ID));
+        com.mcreatik.uploader.update.Updates.get().startDailyChecks();
         strip = new CameraStrip(this::selectCamera, this::addCamera, this::removeCamera, this::togglePause,
                 this::renameCamera);
         JPanel stripBar = new JPanel(new BorderLayout()) {
@@ -168,6 +169,7 @@ public final class UploaderWindow implements AppContext.Actions {
             strip.set(entries, selected, ctx.cameras().canAdd() && !adding, addHint());
             LiveState.Conn worstConn = worst.conn();
             int inWorst = (int) entries.stream().filter(en -> en.state().conn() == worstConn).count();
+            header.setUpdate(com.mcreatik.uploader.update.Updates.get().status());
             header.setEventStatus(worst.tone(), headerText(anyStatus, worst, entries.size(), inWorst)
                     + cameraSuffix(entries.stream().map(CameraStrip.Entry::state).toList()));
             sideStatus.text((entries.size() > 1 ? entries.size() + " cameras · " : (snap.engine().uploaderName() == null ? ""
@@ -380,6 +382,54 @@ public final class UploaderWindow implements AppContext.Actions {
         }
         camera.engine().setPaused(pause);
         refresh();
+    }
+
+    @Override
+    public void installUpdate() {
+        var updates = com.mcreatik.uploader.update.Updates.get();
+        var s = updates.status();
+        if (!s.updateReady()) {
+            return;
+        }
+        String blocked = ctx.cameras().blockedReason(); // never during an event: every photo must have arrived first
+        if (blocked != null) {
+            JOptionPane.showMessageDialog(frame, "<html><body style='width:320px'>Update after this event's photos are"
+                    + " uploaded.<br><br>" + blocked + "</body></html>", "Update", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        boolean mac = s.available().name().endsWith(".dmg");
+        int answer = JOptionPane.showConfirmDialog(frame, "<html><body style='width:320px'>Install version <b>"
+                + s.availableVersion() + "</b> now?<br><br>" + (mac
+                ? "It downloads, then opens: drag the app into Applications (replace the old one) and open it again."
+                : "It downloads, the uploader closes, the new version installs and the uploader opens again (about a"
+                        + " minute). Your event, cameras and camera logins stay as they are.") + "</body></html>",
+                "Update", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                updates.install(ProcessHandle.current().pid(), System.getProperty("jpackage.app-path"));
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    if (!mac) {
+                        System.exit(0); // the installer waits for this app to close, then opens the new version
+                    }
+                } catch (Exception e) {
+                    Throwable cause = e.getCause() != null ? e.getCause() : e;
+                    JOptionPane.showMessageDialog(frame, "<html><body style='width:300px'>The update didn't install: "
+                            + cause.getMessage() + "<br><br>You can also download it from your McreatiK dashboard.</body></html>",
+                            "Update", JOptionPane.WARNING_MESSAGE);
+                }
+                refresh();
+            }
+        }.execute();
     }
 
     @Override

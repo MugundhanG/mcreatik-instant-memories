@@ -39,6 +39,9 @@ public final class AppContext {
 
         /** A new random User and Password for this camera (it must be set up again); the uploader restarts. */
         void newCameraLogin(CameraRuntime camera);
+
+        /** Downloads and installs the newer uploader, once every camera's photos have arrived. */
+        void installUpdate();
     }
 
     private final Cameras cameras;
