@@ -122,6 +122,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="${GITHUB_REF#refs/tags/}"; else tag="uploader-v1.0.${GITHUB_RUN_NUMBER}"; fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Someone made the release by hand on GitHub: attach the installers to it instead of failing.
+            gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --latest --draft=false
+            exit 0
+          fi
           gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "McreatiK Instant Memories Uploader ${tag#uploader-v}" \
             --notes "Installers with Java included. Windows: McreatiK-Instant-Memories-Uploader-Windows.msi. Mac: the AppleSilicon .dmg for M1–M4 Macs, the Intel .dmg for older Macs. Not code-signed yet: on first open, Windows → More info → Run anyway; Mac → System Settings → Privacy & Security → Open Anyway."
