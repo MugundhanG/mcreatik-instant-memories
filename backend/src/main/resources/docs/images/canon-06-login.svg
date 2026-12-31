@@ -9,14 +9,14 @@
 <text x="696" y="150" fill="#a8a29e" font-size="18" text-anchor="end">Login</text>
 <rect x="48" y="170" width="664" height="40" rx="6" fill="#b45309"/>
 <text x="64" y="196" fill="#fff" font-size="19">Login name</text>
-<text x="696" y="196" fill="#fff" font-size="18" text-anchor="end">mcreatik</text>
+<text x="696" y="196" fill="#fff" font-size="18" text-anchor="end">camk7m2</text>
 <rect x="48" y="216" width="664" height="40" rx="6" fill="#b45309"/>
 <text x="64" y="242" fill="#fff" font-size="19">Login password</text>
 <text x="696" y="242" fill="#fff" font-size="18" text-anchor="end">••••••••</text>
 <text x="64" y="288" fill="#e7e5e4" font-size="19">Target folder</text>
 <text x="696" y="288" fill="#a8a29e" font-size="18" text-anchor="end">Root folder</text>
 <circle cx="62" cy="460" r="22" fill="#b45309"/><text x="62" y="467" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">6</text>
-<text x="100" y="456" fill="#1c1917" font-size="18" font-weight="600">User mcreatik and the password from the uploader</text>
+<text x="100" y="456" fill="#1c1917" font-size="18" font-weight="600">The User and Password from the uploader</text>
 <text x="100" y="480" fill="#57534e" font-size="15">Copy both exactly from the uploader window</text>
 <text x="736" y="506" fill="#a8a29e" font-size="12" text-anchor="end">Illustration · menu names can differ slightly by firmware</text>
 </svg>

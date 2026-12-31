@@ -13,7 +13,7 @@ import java.util.function.IntPredicate;
  * <ul>
  *   <li>Camera 1 is the data folder itself (so existing installs keep working);</li>
  *   <li>Cameras 2–4 live in {@code cameras/2 … cameras/4}, each with its own settings and queue;</li>
- *   <li>each camera has its own FTP port (2121, 2122…) and photo folder, and its own random camera login (new for every event).</li>
+ *   <li>each camera has its own FTP port (2121, 2122…) and photo folder, and its own random camera login (kept across events; New camera login… in Settings replaces it).</li>
  * </ul>
  */
 public final class CameraSet {

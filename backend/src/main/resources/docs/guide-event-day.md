@@ -60,7 +60,7 @@ Quick fixes are below. For the step-by-step version, with what to do if a fix do
 
 1. Is the camera on the **same Wi-Fi/hotspot** as the laptop? Guest Wi-Fi often blocks devices from talking to each other, so use the phone hotspot.
 2. Does the address in the camera exactly match the **Server** in the uploader? It changes when the laptop joins another network.
-3. Port **2121**, user **mcreatik**, password exactly as shown, plain FTP (Sony: Secure Protocol **Off**).
+3. Port **2121**, the **User** and **Password** exactly as shown, plain FTP (Sony: Secure Protocol **Off**).
 4. Laptop firewall: allow Java (Windows: Private **and** Public; Mac: allow incoming connections for java).
 5. Toggle **Passive mode** in the camera.
 6. Still stuck: restart the uploader, then turn the camera's Wi-Fi off and on.

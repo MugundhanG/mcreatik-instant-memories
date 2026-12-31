@@ -247,7 +247,7 @@ public final class UploaderMain {
         if (next.isEmpty()) {
             return;
         }
-        // Camera 1 is connected to the new event; the other cameras follow it (same ports, new camera logins).
+        // Camera 1 is connected to the new event; the other cameras follow it (same ports, same camera logins).
         List<Integer> notMoved = startCameras.moveToNewEvent(next.get());
         if (!notMoved.isEmpty()) {
             javax.swing.JOptionPane.showMessageDialog(null, "Camera " + notMoved.stream().map(String::valueOf)
@@ -284,6 +284,20 @@ public final class UploaderMain {
             restart();
         } catch (IOException e) {
             javax.swing.JOptionPane.showMessageDialog(null, "Couldn't save Camera Wi-Fi: " + e.getMessage(),
+                    com.mcreatik.uploader.ui.UiTheme.APP_NAME, javax.swing.JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * Settings → New camera login…: this camera gets a new random User and Password (same port), so whatever any camera
+     * has saved stops working, then the uploader restarts with it. Change event never does this on its own.
+     */
+    public static void newCameraLogin(CameraRuntime camera) {
+        try {
+            camera.config().withFtp(camera.config().ftp().rotated()).save(camera.dir());
+            restart();
+        } catch (IOException e) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Couldn't make a new camera login: " + e.getMessage(),
                     com.mcreatik.uploader.ui.UiTheme.APP_NAME, javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }

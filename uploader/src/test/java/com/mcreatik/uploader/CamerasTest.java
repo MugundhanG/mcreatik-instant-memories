@@ -190,29 +190,39 @@ class CamerasTest {
     }
 
     @Test
-    void changeEventMovesEveryCameraKeepingPortsButIssuesNewLogins() throws Exception {
+    void changeEventMovesEveryCameraKeepingPortsAndLogins() throws Exception {
         int base = freeBasePort();
         try (FakeMcreatikServer server = new FakeMcreatikServer()) {
             UploaderConfig c1 = new UploaderConfig(server.url(), FakeMcreatikServer.TOKEN, photos.resolve("Event A"), 2, "dev",
                     new UploaderConfig.Ftp(true, base, "cam1abcd", "pw234567"));
             Cameras cameras = Cameras.start(root, c1, false);
+            UploaderConfig.Ftp secondLogin;
             try {
                 CameraRuntime second = cameras.add();
+                secondLogin = second.config().ftp();
                 String oldToken = second.config().token();
                 UploaderConfig newC1 = new UploaderConfig(server.url(), FakeMcreatikServer.TOKEN, photos.resolve("Event B"), 2,
                         "dev", c1.ftp());
                 assertThat(cameras.moveToNewEvent(newC1)).isEmpty();
                 UploaderConfig moved = UploaderConfig.load(CameraSet.dirFor(root, 2)).orElseThrow();
                 assertThat(moved.token()).isNotEqualTo(oldToken);
-                assertThat(moved.ftp().port()).isEqualTo(base + 1);
-                // New event: the camera gets a fresh login, so whatever the old event left saved in it stops working.
-                assertThat(moved.ftp().password()).isNotEqualTo(second.config().ftp().password());
-                assertThat(moved.ftp().username()).isNotEqualTo(second.config().ftp().username());
+                // New event, same camera login: a camera set up once needs no change (no Err 45 on Canon).
+                assertThat(moved.ftp()).isEqualTo(secondLogin);
                 // named after the camera the server created in the new event (the fake numbers cameras across events)
                 assertThat(moved.watchFolder().getFileName().toString()).startsWith("Event B - Camera ");
                 assertThat(moved.watchFolder().getParent()).isEqualTo(photos.toAbsolutePath());
             } finally {
                 cameras.closeAll();
+            }
+            // After the restart into the new event, the camera's saved login still logs in and sends.
+            UploaderConfig newC1 = new UploaderConfig(server.url(), FakeMcreatikServer.TOKEN, photos.resolve("Event B"), 2,
+                    "dev", c1.ftp());
+            Cameras again = Cameras.start(root, newC1, false);
+            try {
+                sendOverFtp(c1.ftp(), "IMG_A.JPG", TestPhotos.jpeg());
+                sendOverFtp(secondLogin, "IMG_B.JPG", TestPhotos.jpeg());
+            } finally {
+                again.closeAll();
             }
         }
     }

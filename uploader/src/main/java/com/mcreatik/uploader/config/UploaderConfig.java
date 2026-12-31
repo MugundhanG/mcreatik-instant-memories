@@ -36,8 +36,8 @@ public record UploaderConfig(String serverUrl, String token, Path watchFolder, i
         }
 
         /**
-         * New random user name and password, same port and on/off. Used whenever the camera slot changes (new event or
-         * connection code, camera added): whatever an earlier event left saved in a camera stops working.
+         * New random user name and password, same port and on/off. Used for a new camera slot, and when the studio asks for a
+         * new camera login in Settings: whatever a camera has saved stops working. Change event keeps the login.
          */
         public Ftp rotated() {
             Ftp fresh = generate(enabled);
