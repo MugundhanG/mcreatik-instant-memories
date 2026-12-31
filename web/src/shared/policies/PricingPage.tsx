@@ -162,7 +162,7 @@ export default function PricingPage() {
     <PolicyLayout title="Pricing" updated={UPDATED}>
       <p className="mt-6 text-[15px] leading-relaxed text-ink/85">
         {BUSINESS.product} gives photography studios a live QR photo gallery for each event, a private client portal and a
-        desktop uploader for cameras. {p?.plans ? 'Studios take a monthly plan by the storage they need, with unlimited events.' : 'Studios pay per event (Main or Quick), or take a monthly pack.'}
+        desktop uploader for cameras. {!p || p.plans ? 'Studios take a monthly plan by the storage they need, with unlimited events.' : 'Studios pay per event (Main or Quick), or take a monthly pack.'}
       </p>
 
       <p className="mt-4">
@@ -171,7 +171,8 @@ export default function PricingPage() {
       </p>
 
       {failed && <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Prices could not be loaded right now. Please refresh, or contact us.</p>}
-      {!p && !failed && <p className="mt-6 text-sm text-muted">Loading prices…</p>}
+      {/* Holds the plans' height (phone, then wider screens) so the page does not jump when the prices arrive. */}
+      {!p && !failed && <p className="mt-6 min-h-[1750px] text-sm text-muted sm:min-h-[1050px]" data-testid="prices-loading">Loading prices…</p>}
       {p && (p.plans ? (
         <Plans plans={p.plans} />
       ) : p.packages ? <Packages k={p.packages} /> : (

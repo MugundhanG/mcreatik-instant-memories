@@ -125,3 +125,5 @@ gallery:
     from: ${MAIL_FROM:McreatiK <connect@mcreatik.com>}
     # Put in front of every outgoing subject; the beta server sets "[BETA] " so test mail is obvious. Empty = unchanged.
     subject-prefix: ${MAIL_SUBJECT_PREFIX:}
+    # Local development and end-to-end tests only: with no MAIL_HOST, emails are written to this folder. Never set in production.
+    outbox-dir: ${MAIL_OUTBOX_DIR:}

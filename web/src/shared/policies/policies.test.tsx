@@ -74,6 +74,16 @@ describe('Policy pages', () => {
     expect(document.body.textContent).not.toMatch(/razorpay/i)
   })
 
+  it('holds the space for the prices while they load, so the page does not jump', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})))
+    render(<PricingPage />)
+    const loading = screen.getByTestId('prices-loading')
+    expect(loading.className).toMatch(/min-h-\[\d+px\]/)
+    expect(loading.className).toMatch(/sm:min-h-\[\d+px\]/)
+    // The intro already says what it will say once the plans arrive.
+    expect(screen.getByText(/Studios take a monthly plan/)).toBeInTheDocument()
+  })
+
   it('says so when prices cannot be loaded', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })))
     render(<PricingPage />)

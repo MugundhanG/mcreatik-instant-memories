@@ -1,12 +1,17 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { whatsappError } from '../shared/validate'
 import { auth } from './auth'
 import SignupPage from './SignupPage'
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+function Dashboard() {
+  const welcome = (useLocation().state as { welcome?: boolean } | null)?.welcome === true
+  return <p>Dashboard{welcome ? ' with welcome' : ''}</p>
+}
 
 function setUp(handler: (path: string, body: Record<string, string>) => Response) {
   const calls: { path: string; body: Record<string, string> }[] = []
@@ -21,7 +26,7 @@ function setUp(handler: (path: string, body: Record<string, string>) => Response
     <MemoryRouter initialEntries={['/admin/signup']}>
       <Routes>
         <Route path="/admin/signup" element={<SignupPage />} />
-        <Route path="/admin" element={<p>Dashboard</p>} />
+        <Route path="/admin" element={<Dashboard />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -55,7 +60,8 @@ describe('Studio signup', () => {
     expect(screen.getByRole('button', { name: /Send again in/ })).toBeDisabled()
     await user.type(screen.getByLabelText('6-digit code'), '123456')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(await screen.findByText('Dashboard')).toBeInTheDocument()
+    // The new studio lands on the dashboard with its welcome note.
+    expect(await screen.findByText('Dashboard with welcome')).toBeInTheDocument()
     expect(calls.find((c) => c.path === '/api/auth/signup' && c.body.code)?.body).toMatchObject({
       email: 'hello@lens.test', code: '123456', studioName: 'Lens & Light', whatsapp: '98765 43210', city: 'Chennai',
     })

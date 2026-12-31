@@ -22,3 +22,5 @@ coverage/
 dist-demo/
 !.env.demo
 dist-camera-test/
+web/test-results/
+web/playwright-report/

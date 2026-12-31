@@ -165,6 +165,8 @@ export default function GalleryPage() {
   const contactText = `Hi ${brand.name}, I saw your photos at ${event.name} and would like to know about booking you for an event.`
   // The photographer's chosen cover; until one is set, the newest photo.
   const cover = event.coverUrl ?? photos[0]?.webUrl ?? null
+  // Its small version is on screen almost at once (a phone on 4G waits seconds for the full one), like the photo viewer.
+  const coverThumb = event.coverUrl ? (event.coverThumbnailUrl ?? null) : (photos[0]?.thumbnailUrl ?? null)
   // Private gallery: guests see only the photos a selfie finds them in (Find my photos is the whole page).
   const isPrivate = !!event.privateGallery && !!event.faceSearch
 
@@ -173,7 +175,10 @@ export default function GalleryPage() {
       <EnvBadge corner />
       <header className="relative h-[68svh] max-h-[640px] min-h-[420px] overflow-hidden bg-[#3a2a20] text-white">
         {cover ? (
-          <img src={cover} alt="" data-testid="gallery-cover" className="absolute inset-0 size-full object-cover" />
+          <>
+            {coverThumb && <img src={coverThumb} alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover" />}
+            <img src={cover} alt="" data-testid="gallery-cover" className="absolute inset-0 size-full object-cover" />
+          </>
         ) : (
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_35%,rgba(255,240,210,0.45),transparent_45%),linear-gradient(160deg,#c9a27a,#6d4a35_60%,#2e211a)]" />
         )}

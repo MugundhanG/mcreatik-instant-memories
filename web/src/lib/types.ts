@@ -38,6 +38,8 @@ export interface PublicEvent {
   status: EventStatus
   live: boolean
   coverUrl: string | null
+  /** The cover's small version, shown at once while the full cover loads. Absent from older servers. */
+  coverThumbnailUrl?: string | null
   photoCount: number
   brand?: Brand
   /** The studio bought "Find my photos" for this event: guests can search with a selfie. Absent from older servers. */

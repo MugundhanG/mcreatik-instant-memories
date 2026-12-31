@@ -104,7 +104,10 @@ export default function LoginPage() {
     adminApi.authProviders().then((p) => setGoogleId(p.googleClientId)).catch(() => {})
   }, [])
 
-  if (session) return <Navigate to="/admin" replace />
+  // The page the studio asked for before signing in. Also used by the signed-in redirect below, which runs as
+  // soon as sign-in stores the session (before the handler's own navigate), so both must go to the same place.
+  const from = (location.state as { from?: string } | null)?.from ?? '/admin'
+  if (session) return <Navigate to={from} replace />
 
   const emailMsg = touched.email ? emailError(email) : null
   const passwordMsg = touched.password ? requiredError(password, 'Enter your password') : null
@@ -117,7 +120,7 @@ export default function LoginPage() {
     setError(null)
     try {
       auth.signIn(await adminApi.login(email, password), keep)
-      navigate((location.state as { from?: string } | null)?.from ?? '/admin', { replace: true })
+      navigate(from, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Cannot reach the server')
     } finally {
@@ -130,7 +133,7 @@ export default function LoginPage() {
     setError(null)
     try {
       auth.signIn(await adminApi.googleSignIn(credential), keep)
-      navigate((location.state as { from?: string } | null)?.from ?? '/admin', { replace: true })
+      navigate(from, { replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.code === 'NO_ACCOUNT') {
         // A Gmail with no studio yet: carry on to signup with the email checked by Google (no code needed).
