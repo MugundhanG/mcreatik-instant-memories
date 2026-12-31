@@ -17,8 +17,10 @@ import com.mcreatik.uploader.ui.theme.Tok;
 /** Logo and name on the left; the live event status and the theme switch on the right. */
 public final class HeaderBar extends JPanel {
     private final Pill eventPill = new Pill();
+    /** Shown only while a newer uploader is ready; opens About, where it is installed. */
+    private final Ui.Btn update = new Ui.Btn("Update available", Ui.Kind.SECONDARY, "download");
 
-    public HeaderBar(Icon logo) {
+    public HeaderBar(Icon logo, Runnable openUpdates) {
         super(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
         JPanel brand = Ui.clear(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -31,9 +33,23 @@ public final class HeaderBar extends JPanel {
         JPanel right = Ui.clear(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         JPanel pillWrap = Ui.clear(new java.awt.GridBagLayout());
         pillWrap.add(eventPill);
+        update.setVisible(false);
+        update.addActionListener(e -> openUpdates.run());
+        right.add(update);
         right.add(pillWrap);
         right.add(new ThemeSwitch());
         add(right, BorderLayout.EAST);
+    }
+
+    public void setUpdate(com.mcreatik.uploader.update.Updates.Status s) {
+        boolean show = s.updateReady();
+        if (show) {
+            update.setText("Update to " + s.availableVersion());
+        }
+        if (update.isVisible() != show) {
+            update.setVisible(show);
+            revalidate();
+        }
     }
 
     /** For example "Live event · Online". */

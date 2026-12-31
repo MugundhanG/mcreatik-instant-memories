@@ -217,6 +217,18 @@ Select its tab and press **Remove camera** (Camera 1 can't be removed). It is al
 
 Other options: `--headless` (no window, for advanced use), and `--upload-originals` (send full-size files for server-side processing instead of the light copy).
 
+## Updating the uploader
+
+From version 1.0.26 the uploader updates itself:
+
+- It checks for a new version when it opens and once a day. When one is ready, **Update to 1.0.x** appears at the top of the window.
+- Click it (or **About → Update to 1.0.x**). Nothing installs until you click, and the button waits until **every photo has uploaded**, so an event is never interrupted.
+- **Windows:** the new version downloads, the uploader closes, installs it and opens again by itself in about a minute. The event, cameras and camera logins stay as they are.
+- **Mac:** the new version downloads and opens; drag the app into **Applications** (replace the old one) and open it again.
+- **About → Check for updates** checks at once.
+
+Version 1.0.25 and older can't update themselves: download the new installer once from your dashboard (**Live** page → **Download uploader**) and install it over the old one.
+
 ## 8. Rehearsal before the first paid event
 
 Do this once per laptop, with the real camera, on a test event:
