@@ -56,10 +56,10 @@ This guide sets up the **Sony α7 IV** to send every JPEG over Wi-Fi (FTP) to th
 
 | Setting | Value |
 | --- | --- |
-| User | **mcreatik** |
+| User | The **User** shown in the uploader (like `camk7m2`) |
 | Password | The **Password** shown in the uploader |
 
-![Sony step 6: user mcreatik and the uploader's password](images/sony-06-user.svg)
+![Sony step 6: the uploader's User and Password](images/sony-06-user.svg)
 
 ### Step 7: Send every JPEG automatically
 

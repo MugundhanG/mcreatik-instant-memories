@@ -55,11 +55,11 @@ Choose the same Wi-Fi network or hotspot as the laptop, then enter its password.
 | Setting | Value |
 | --- | --- |
 | Login type | Login |
-| Login name | **mcreatik** |
+| Login name | The **User** shown in the uploader (like `camk7m2`) |
 | Login password | The **Password** shown in the uploader |
 | Target folder | Root folder (default) |
 
-![Canon step 6: login mcreatik and the uploader's password](images/canon-06-login.svg)
+![Canon step 6: the uploader's User and Password](images/canon-06-login.svg)
 
 ### Step 7: Send every JPEG automatically
 
