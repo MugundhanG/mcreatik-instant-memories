@@ -200,7 +200,8 @@ public final class SetupDialog {
             new SwingWorker<UploaderConfig, Void>() {
                 @Override
                 protected UploaderConfig doInBackground() throws Exception {
-                    UploaderConfig.Ftp ftpSettings = switching ? current.ftp().rotated().withEnabled(ftp.isSelected())
+                    // Change event keeps the camera's User and Password, so a camera set up once keeps working.
+                    UploaderConfig.Ftp ftpSettings = switching ? current.ftp().withEnabled(ftp.isSelected())
                             : UploaderConfig.Ftp.generate(ftp.isSelected());
                     UploaderConfig config = new UploaderConfig(parsed.server(), parsed.token(), chosen, concurrency,
                             deviceId, ftpSettings);

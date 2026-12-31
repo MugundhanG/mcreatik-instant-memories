@@ -79,7 +79,7 @@ On **Live Upload**, from top to bottom:
 | --- | --- |
 | Event card | The event name, the camera (for example "Camera 1"), the camera model (read from the first photo), the event's date and time, and how long the laptop has been connected. **Change event…** is on the right (section 4) |
 | Status card | **Laptop online** (green): photos upload automatically. **Reconnecting** (blue): the internet just dropped. **Offline** (amber): no internet for 2 minutes or more, photos are queued. **Error** (red): something needs you, and the reason is shown. Below: the **Camera** (**Connected** only while the camera has an open Wi-Fi session or sent a photo in the last 3 minutes, otherwise **Not connected** with its last photo), auto upload, last photo, upload speed and the laptop's connection time. The laptop being online never means the camera is connected |
-| **Camera Wi-Fi settings** | What to type into the camera: **Server** (this laptop's address), **Port 2121**, a random **User** (like `camk7m2`) and **Password**. They belong to this camera and this event only: a camera still holding settings from an earlier event is refused (the card says so), so type the new ones into the camera again after **Change event…**, **Add camera**, or a new connection code. The password is hidden until you press the eye. Each value has a **Copy** button, which shows **COPIED** |
+| **Camera Wi-Fi settings** | What to type into the camera: **Server** (this laptop's address), **Port 2121**, a random **User** (like `camk7m2`) and **Password**. They belong to this camera and **stay the same for every event**, so a camera is set up once. **Add camera** gives the new camera its own login. To lock out a camera you no longer trust, use **Settings → New camera login…**: that camera is then refused until you type the new ones (the card says so). The password is hidden until you press the eye. Each value has a **Copy** button, which shows **COPIED** |
 | Waiting · Uploading · Uploaded · Already sent · Failed | The queue counts, with a bar: "Uploaded X of Y photos detected" ("Already sent" means McreatiK already had that photo, so it was skipped) |
 | Live upload pipeline | Camera → Computer → Upload server → Live gallery. Green = done, blue = working, grey = waiting, red = needs attention |
 | Recent photos | The latest photos with a thumbnail, size, time and status. **View all** opens the Gallery page |
@@ -115,7 +115,7 @@ The uploader remembers its event, even after you close it or install an update. 
 
 The uploader restarts by itself and shows the new event's name, with the counters back at 0.
 
-- **The camera needs new settings.** The Port stays the same, but the User and Password are new for each event: enter them in the camera again. A camera still holding the old event's settings is refused.
+- **The camera needs no change.** The Port, User and Password stay the same, so cameras set up before keep sending to the new event.
 - **Each event gets its own folder** inside McreatiK Photos (for example `McreatiK Photos/Kavin & Nila Reception`). If you chose a folder yourself, it's kept.
 - **Old photos are never sent to the new event.** The uploader remembers every photo it has already sent.
 
@@ -211,7 +211,7 @@ Press **Resume** to go live again: only photos that arrive after resuming are pu
 Select its tab and press **Remove camera** (Camera 1 can't be removed). It is allowed only when that camera's Waiting and Uploading are 0. Its photos stay in the gallery and in its folder.
 
 **Next event**
-**Change event…** moves **all** cameras to the new event. The ports stay the same, but every camera gets a **new User and Password** (so cameras set up for the old event stop working): type the new ones into each camera.
+**Change event…** moves **all** cameras to the new event. The ports, Users and Passwords stay the same, so no camera needs to be set up again.
 
 > **Note** All cameras share this laptop's Wi-Fi, internet and battery. Keep it plugged in, close to where you shoot, and on a good hotspot. If the laptop sleeps, every camera stops.
 

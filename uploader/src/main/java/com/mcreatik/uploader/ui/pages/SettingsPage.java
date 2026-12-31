@@ -26,6 +26,7 @@ public final class SettingsPage implements Page {
     private final PageLayout page = new PageLayout("Settings", "How this computer receives and uploads photos.");
     private final CredentialField port = new CredentialField("Camera port", false);
     private final CredentialField user = new CredentialField("Camera user", false);
+    private final Ui.Btn newLogin = new Ui.Btn("New camera login…", Ui.Kind.SECONDARY, "rotate-cw");
     private final Ui.TLabel photoPath = Ui.label(" ", Font.BOLD, 13f, "text");
     private final Ui.TLabel dataPath = Ui.label(" ", Font.BOLD, 13f, "text");
     private final AppContext ctx;
@@ -45,11 +46,17 @@ public final class SettingsPage implements Page {
 
         if (ctx.ftp() != null) {
             Ui.Surface cam = section("Camera Wi-Fi (FTP)", "wifi",
-                    "The selected camera logs in with these. Each camera has its own port; the user and password are shared.");
+                    "The selected camera logs in with these. Each camera has its own port. They stay the same for every event,"
+                            + " so a camera is set up once.");
             JPanel grid = Ui.clear(new GridLayout(1, 2, 8, 0));
             grid.add(port);
             grid.add(user);
             cam.add(grid, BorderLayout.CENTER);
+            // With the laptop's own Camera Wi-Fi the login is the laptop's fixed one, so there is nothing to replace here.
+            newLogin.addActionListener(e -> ctx.actions().newCameraLogin(ctx.selected()));
+            JPanel actions = Ui.clear(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            actions.add(newLogin);
+            cam.add(actions, BorderLayout.SOUTH);
             page.section(cam);
         }
 
@@ -107,5 +114,6 @@ public final class SettingsPage implements Page {
             port.set(Integer.toString(s.ftp().port()));
             user.set(s.ftp().username());
         }
+        newLogin.setVisible(com.mcreatik.uploader.UploaderMain.cameraWifi() == null);
     }
 }

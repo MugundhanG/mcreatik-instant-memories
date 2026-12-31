@@ -155,8 +155,8 @@ public final class Cameras {
     }
 
     /**
-     * After Change event saved Camera 1's new event: the other cameras get new cameras in that event (same ports, new random
-     * camera login), and every queue starts the new event at 0. Returns the cameras that couldn't be moved.
+     * After Change event saved Camera 1's new event: the other cameras get new cameras in that event (same ports, same
+     * camera logins), and every queue starts the new event at 0. Returns the cameras that couldn't be moved.
      */
     public List<Integer> moveToNewEvent(UploaderConfig newCamera1) {
         List<Integer> failed = new ArrayList<>();
@@ -175,8 +175,9 @@ public final class Cameras {
                 } catch (ApiException e) {
                     created = api.addCamera(); // the name is taken there: "Camera N"
                 }
+                // Same port, same User and Password: the camera needs no change for the new event.
                 UploaderConfig cfg = withCameraWifi(CameraSet.newCamera(newCamera1, created.token(), c.number(),
-                        c.config().ftp().port(), created.name(), EventSwitch.defaultRoot()));
+                        c.config().ftp().port(), created.name(), EventSwitch.defaultRoot()).withFtp(c.config().ftp()));
                 Files.createDirectories(cfg.watchFolder());
                 cfg.save(c.dir());
             } catch (ApiException | IOException e) {

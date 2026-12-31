@@ -383,6 +383,18 @@ public final class UploaderWindow implements AppContext.Actions {
     }
 
     @Override
+    public void newCameraLogin(CameraRuntime camera) {
+        int answer = JOptionPane.showConfirmDialog(frame, "<html><body style='width:320px'>Make a new User and Password for"
+                + " <b>Camera " + camera.number() + "</b>?<br><br>This camera stops connecting until you type the new ones"
+                + " into it. Use this if a camera you no longer trust still has this login. The uploader restarts"
+                + " (a few seconds); photos already received are kept.</body></html>",
+                "New camera login", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (answer == JOptionPane.YES_OPTION) {
+            com.mcreatik.uploader.UploaderMain.newCameraLogin(camera);
+        }
+    }
+
+    @Override
     public void renameCamera(CameraRuntime camera) {
         String current = camera.engine().status().uploaderName();
         String typed = (String) JOptionPane.showInputDialog(frame, "New name for this camera (shown here and in the"

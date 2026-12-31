@@ -15,7 +15,7 @@ import java.util.Properties;
  *
  * <p>Everything here is made once per laptop and kept for good, also across events, so the camera is set up once:
  * the Wi-Fi name and password, and Camera 1's FTP user and password. Only cameras that know the Wi-Fi password can
- * reach the laptop at all, so a fixed camera login is safe here (on shared Wi-Fi each event gets a new one).
+ * reach the laptop at all, so a fixed camera login is safe here (on shared Wi-Fi each camera keeps its own random login until New camera login… replaces it).
  */
 public record CameraWifi(boolean enabled, String ssid, String passphrase, String user, String password) {
 

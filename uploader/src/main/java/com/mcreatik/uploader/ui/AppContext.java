@@ -36,6 +36,9 @@ public final class AppContext {
         void togglePause(CameraRuntime camera);
 
         void renameCamera(CameraRuntime camera);
+
+        /** A new random User and Password for this camera (it must be set up again); the uploader restarts. */
+        void newCameraLogin(CameraRuntime camera);
     }
 
     private final Cameras cameras;
